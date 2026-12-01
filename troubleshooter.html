@@ -1225,7 +1225,7 @@
           <div class="section-sub">Multi-turn memory enabled — attach 1–3 photos, paste slicer screenshots with <code>Ctrl+V</code>, and ask follow-up questions.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" onclick="document.getElementById('examplesSection').scrollIntoView({behavior:'smooth',block:'start'})">🔍 See 5 Solved Examples ↓</button>
+          <button type="button" class="btn-secondary" onclick="document.getElementById('examplesSection').scrollIntoView({behavior:'smooth',block:'start'})">🔍 See 6 Solved Examples ↓</button>
           <button type="button" class="btn-secondary" onclick="resetConversation()">🔄 Start New Issue</button>
         </div>
       </div>
@@ -1319,9 +1319,9 @@
     <!-- BOTTOM CROSS-SELL TO STUDIO -->
     <section class="studio-cta-panel">
       <div>
-        <h2> Defect Caused by Thin Walls or Bad Source Vectors? <span>Fix the Geometry in 1 Click.</span></h2>
+        <h2>Defect Caused by Thin Walls, Double-Cut Vectors, or Manual Splits? <span>Fix the Geometry in 1 Click.</span></h2>
         <p>
-          <strong>Pixel2Path Studio</strong> automatically widens sub-nozzle 3D stamp walls (<code>≥0.45mm</code>), reinforces vinyl weeding strokes (<code>≥0.75mm</code>), adds <code>1.6mm</code> laser stencil bridges, and locks outer millimeter dimensions to <code>±0.05mm</code>.
+          <strong>Pixel2Path Studio</strong> applies a localized <a href="/guide#auto-geometry" style="color:var(--amber);font-weight:700;">Pinch-Only Wall Guard</a> (<code>≥0.45mm</code> FDM / <code>0.46mm</code> gap-free clay blade buffer), single-stroke <a href="/guide#precision-bevel-score" style="color:var(--amber);font-weight:700;">1-Line Centerline Score</a>, <a href="/guide#nfc-magnet-autopause" style="color:var(--amber);font-weight:700;">NFC &amp; Magnet Auto-Pause</a>, and blind Cinch-Bowtie <a href="/guide#multi-tile-wall-led" style="color:var(--amber);font-weight:700;">Multi-Tile Wall Kits</a> locked to <code>±0.05mm</code>.
         </p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1448,7 +1448,7 @@
           "<strong>Increase Wall Loops / Perimeters:</strong> Raise wall count from <code>2</code> to <code>3 or 4</code> so circular holes have a thick, rigid ring around them.",
           "<strong>Raise Infill/Perimeter Overlap:</strong> Increase overlap from the stock 10% to <code>15%–25%</code> so top skin anchors firmly into the hole wall.",
           "<strong>Turn On Arachne Wall Generator:</strong> Switch Wall Generator from Classic to <code>Arachne</code> in OrcaSlicer / Bambu Studio / Cura so variable-width strokes fill tight corners.",
-          "<strong>Widening Sub-Nozzle Stamp Artwork:</strong> If fine 3D stamp letters still drop out, run the logo through <a href='https://app.ivolgaco.com/?preset=stamp'>Pixel2Path Studio (3D Printer Preset)</a>, which enforces a <code>≥0.45 mm</code> physical wall guard automatically."
+          "<strong>Use Localized Pinch-Only Wall Protection:</strong> Run the logo through <a href='https://app.ivolgaco.com/?preset=stamp'>Pixel2Path Studio (3D Printer Preset)</a>, which thickens only fragile sub-nozzle necks (<code>≥0.45 mm</code> walls + <code>0.46 mm</code> clay blade buffer) without bloating crisp corners (<a href='https://ivolgaco.com/guide#auto-geometry'>manual specs</a>)."
         ]
       },
       {
@@ -1492,7 +1492,7 @@
           "<strong>Turn Air Assist Full On &amp; Clean the Lens:</strong> Aim crisp air assist right into the cut trench to blow out flaming resin, and wipe smoke haze off the focus lens with isopropyl alcohol.",
           "<strong>Use 2 Faster Passes Instead of 1 Slow Burn:</strong> Double your travel speed and run <code>2–3 passes</code> at <code>80%–85%</code> power instead of crawling at 100% power.",
           "<strong>Add LightBurn Kerf Offset:</strong> In LightBurn Cut Settings, set <code>Kerf Offset</code> to <code>0.08 mm – 0.15 mm</code> outward so finger joints and inlays fit snug.",
-          "<strong>Re-Check Focus Ramp:</strong> An out-of-focus beam widens into a thick scorch line instead of a razor-thin cut."
+          "<strong>Switch Thin Monograms to 1-Line Centerline Score:</strong> If double-outline vector traces over-burn tiny text, choose <code>✏️ 1-Line Centerline Score / V-Carve</code> (<code>CENTERLINE_SCORE</code>) in <a href='https://app.ivolgaco.com/?preset=laser'>Pixel2Path Laser Preset</a> for a clean single-stroke pass (<a href='https://ivolgaco.com/guide#precision-bevel-score'>manual specs</a>)."
         ]
       },
       {
@@ -1514,6 +1514,29 @@
           "<strong>Lower Pressure &amp; Turn On Overcut (0.1 mm):</strong> Use only enough force to kiss-cut the vinyl (not gouge the paper liner), and enable <code>0.1 mm</code> Overcut in Silhouette Studio so corners release cleanly.",
           "<strong>Verify Blade Offset:</strong> Standard 45° drag blades need <code>0.25 mm – 0.30 mm</code> offset (<code>0.45 mm</code> for deep-cut 60° blades).",
           "<strong>Thicken Sub-0.75mm Strokes Before Cutting:</strong> Open your artwork in <a href='https://app.ivolgaco.com/?preset=vinyl'>Pixel2Path Studio (Vinyl Plotter Preset)</a> to enforce the <code>≥0.75 mm</code> weeding guard and auto-weld overlapping letters."
+        ]
+      },
+      {
+        id: "nfc_multitile_fit",
+        tab: "📲 NFC Auto-Pause & Wall Tile Bowties",
+        machine: "3D Printer",
+        setupHint: "Bambu Studio / OrcaSlicer / PrusaSlicer · .3MF & Multi-Tile .ZIP",
+        svg: `<svg viewBox="0 0 280 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sealed NFC auto-pause chamber and Cinch-Bowtie wall tile seam">
+          <rect width="280" height="150" rx="8" fill="#121212"/>
+          <rect x="24" y="54" width="106" height="58" rx="6" fill="#1D2432" stroke="#FFB300" stroke-width="2"/>
+          <rect x="44" y="76" width="66" height="18" rx="3" fill="#0B0D13" stroke="#81C784" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <line x1="20" y1="73" x2="134" y2="73" stroke="#38BDF8" stroke-width="2"/>
+          <polygon points="164,66 196,74 196,92 164,100" fill="#FFB300" opacity="0.88"/>
+          <polygon points="228,66 196,74 196,92 228,100" fill="#FFB300" opacity="0.88"/>
+          <text x="140" y="138" fill="#81C784" font-size="10" text-anchor="middle" font-family="sans-serif">Z = 2.28 / 2.24 mm Auto-Pause + 1.5° Cinch-Bowtie</text>
+        </svg>`,
+        symptom: "“How do I confirm my printer will pause for a sealed NFC tag or magnet without hitting the nozzle—and what if Multi-Tile Cinch-Bowties feel tight?”",
+        cause: "Sealed hardware vaults rely on native .3MF pause G-code before bridging the ceiling, while 1.5° Z-wedge bowties can bind if your first layer squishes into an elephant's foot.",
+        steps: [
+          "<strong>Open the Project .3MF (Not Just .STL) for Auto-Pause:</strong> In Bambu Studio, OrcaSlicer, Creality Print, or PrusaSlicer, click <em>Slice Plate</em> and verify the pause marker appears at <code>Layer 14 (Z = 2.28 mm)</code> on Signs or <code>Layer 18 (Z = 2.24 mm)</code> on Reliefs &amp; Maps (<code>M400 U1</code> / <code>M601</code>; <a href='https://ivolgaco.com/guide#nfc-magnet-autopause'>vault guide</a>).",
+          "<strong>Seat NFC / Magnet Below the Rim:</strong> Confirm your NTAG215 tag or magnet sits completely flat inside the <code>+0.20 mm</code> headroom pocket before pressing Resume so the nozzle bridges cleanly.",
+          "<strong>Enable 0.15 mm Elephant-Foot Compensation on Bowties:</strong> Blind <code>1.5°</code> Z-wedge Cinch-Bowties pull tiles to a <code>0.00 mm</code> seam—printing <code>connectors_and_wall_pucks.3mf</code> with <code>Arachne</code> + <code>0.15 mm</code> Elephant Foot Compensation ensures smooth thumb-press locking (<a href='https://ivolgaco.com/guide#multi-tile-wall-led'>wall kit guide</a>).",
+          "<strong>4-Color Polymer-Clay Floating Warning Check:</strong> Pixel2Path bridges multi-island clay baseplates automatically for <code>0</code> floating regions—keep parts grouped in their <code>Z = 0</code> assembly instead of splitting to ungrounded objects."
         ]
       }
     ];

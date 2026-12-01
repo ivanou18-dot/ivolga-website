@@ -82,13 +82,13 @@
  "operatingSystem": "Web Browser (Windows, macOS, iOS, Android)",
  "url": "https://app.ivolgaco.com/?preset=stamp",
  "publisher": { "@id": "https://ivolgaco.com/#organization" },
- "description": "100% browser-based digital CAD software that converts PNG, JPG, WEBP, SVG, HEIC artwork or custom typography into 1:1 millimeter (±0.05mm) watertight 2-manifold .STL meshes across 24 Step 2B tool modes, including polymer clay micro-cutters (stepped 0.42mm razor lip + 1.2mm wall + 3.2mm grip flange), 2-part cutter + embossing stamp sets (0.70mm radial clearance), raised ceramic stamps, and support-free handled pottery chops. Digital CAD downloads only; no physical goods shipped.",
+ "description": "100% browser-based digital CAD software that converts PNG, JPG, WEBP, SVG, HEIC artwork or custom typography into 1:1 millimeter (±0.05mm) watertight 2-manifold .STL meshes across 26 machine presets, including polymer clay micro-cutters (stepped 0.42mm razor lip with 0.46mm gap-free slicer buffer + 1.2mm wall + 3.2mm grip flange), 2-part cutter + embossing stamp sets (0.70mm radial clearance), 35-65 degree chiseled V-bevel stamps, and support-free handled pottery chops. Digital CAD downloads only; no physical goods shipped.",
  "featureList": [
- "Stepped 0.42mm Polymer Clay Micro-Cutter profile (0.42mm Arachne cutting lip + 1.2mm structural wall + 3.2mm top grip flange, 10.5mm Z height)",
- "Matched 2-Part Cutter + Stamp Pair in a single .STL with calibrated 0.70mm radial clay-release clearance",
- "Watertight 2-manifold (3F = 2E) triangulation with >=0.45mm wall and >=0.52mm groove guards for 0.4mm FDM nozzles",
+ "Stepped 0.42mm Polymer Clay Micro-Cutter profile (0.42mm Arachne cutting lip with 0.46mm slicer buffer / >=0.45mm chord for gap-free Bambu & Prusa slicing + 1.2mm wall + 3.2mm flange, 10.5mm Z height)",
+ "Matched 2-Part Cutter + Stamp Pair in a single .STL with calibrated 0.70mm radial clay-release clearance and optional 35-65 degree Chiseled V-Bevel",
+ "Watertight 2-manifold (3F = 2E) triangulation with localized Pinch-Only Wall Guard (>=0.45mm walls / >=0.52mm grooves) and 1.5-8.0mm Contour Hug slider",
  "Post-filter 1:1 millimeter bounding-box calibration within ±0.05mm plus 256mm / 220mm 2D Build Plate Auto-Fit",
- "Up to 3 free daily 25mm 75% Cutaway Slicer Proofs (.STL) across all 24 Step 2B tool modes with no login required"
+ "Up to 3 free daily 25mm 75% Cutaway Slicer Proofs (single-piece .STL / .3MF / .DXF / .SVG) with no login required"
  ],
  "offers": [
  {
@@ -495,14 +495,14 @@
  <section class="hero">
  <div class="hero-grid">
  <div>
- <span class="badge-pill">STEP 2B 3D PRINTER CAD PRESET · WATERTIGHT .STL</span>
+ <span class="badge-pill">MACHINE-FIRST 3D PRINTER PRESET · WATERTIGHT .STL &amp; .3MF</span>
  <h1>Polymer Clay Micro-Cutter &amp; <span>2-Part Stamp .STL Generator</span></h1>
  <p class="lead">
- Convert any PNG, JPG, WEBP, SVG, HEIC image or custom text design into true 1:1 millimeter (<strong>±0.05 mm</strong>) watertight 2-manifold <code>.STL</code> files engineered for polymer clay makers, ceramicists, and cookie/fondant studios — featuring a stepped <strong><code>0.42 mm</code> Arachne cutting lip</strong> and matched <strong><code>0.70 mm</code>-clearance 2-part cutter + embossing stamp sets</strong>.
+ Convert any PNG, JPG, WEBP, SVG, HEIC image or custom text design into true 1:1 millimeter (<strong>±0.05 mm</strong>) watertight 2-manifold <code>.STL</code> files engineered for polymer clay makers, ceramicists, and cookie/fondant studios — featuring a stepped <strong><code>0.42 mm</code> Arachne cutting lip</strong> (<code>0.46 mm</code> gap-free slicer buffer), <strong><code>0.70 mm</code>-clearance 2-part cutter + stamp sets</strong>, and smooth <strong><code>35°–65°</code> Chiseled V-Bevels</strong>.
  </p>
  <div class="cta-row">
  <a href="https://app.ivolgaco.com/?preset=stamp" class="btn-primary">📤 Try Your Image Free →</a>
- <a href="/samples/luna-3d-stamp.stl" download class="btn-secondary">📥 Inspect Raw LUNA .STL (2.27 MB)</a>
+ <a href="/samples/luna-3d-stamp.stl" download class="btn-secondary">📥 Inspect Raw LUNA .STL (2.27 MB / 2,385,284 B)</a>
  </div>
  <div class="micro-note">
  🟢 <strong>3 Free Daily 25 mm 75% Cutaway Slicer Proofs</strong> (0 Login / 0 Account) &nbsp;·&nbsp; <strong>$8 24-Hr Pass</strong> or <strong>$25/mo Studio Monthly</strong> for unlimited uncut exports
@@ -538,21 +538,21 @@
  </section>
 
  <section id="presets">
- <h2>Step 2B 3D Clay &amp; Ceramic <span>CAD Presets</span></h2>
- <p class="sec-sub">Every preset enforces post-filter 1:1 millimeter coordinate scaling (<code>±0.05 mm</code>), automatic face-down horizontal mirroring where required, and watertight 2-manifold (<code>3F = 2E</code>) mesh generation.</p>
+ <h2>3D Clay, V-Bevel &amp; Ceramic <span>CAD Presets</span></h2>
+ <p class="sec-sub">Every preset enforces post-filter 1:1 millimeter coordinate scaling (<code>±0.05 mm</code>), automatic face-down horizontal mirroring where required, and watertight 2-manifold (<code>3F = 2E</code>) mesh generation (<a href="/guide#precision-bevel-score" style="color:var(--amber);font-weight:700;">full manual specs →</a>).</p>
 
  <div class="spec-grid">
  <div class="spec-card">
  <h3>🔪 Polymer Clay Micro-Cutter</h3>
- <p>Automatically traces your outer artwork silhouette in <code>🌊 Contour Offset</code> mode and extrudes a <code>10.5 mm</code> tall 3-stage profile: <code>3.2 mm</code> ergonomic finger flange, <code>1.2 mm</code> rigid body wall, and a sharp <code>0.42 mm</code> Arachne cutting edge for clean earring and slab cuts.</p>
+ <p>Automatically traces your outer artwork silhouette in <code>🌊 Contour Offset</code> mode (with <code>1.6 mm</code> locked preview margin or <code>1.5–8.0 mm</code> Contour Hug on stamps) and extrudes a <code>10.5 mm</code> tall 3-stage profile: <code>3.2 mm</code> finger flange, <code>1.2 mm</code> rigid wall, and a <code>0.42 mm</code> lip with a <code>0.46 mm</code> slicer buffer (<code>≥0.45 mm</code> chord) so Bambu <code>0.42 mm</code> &amp; Prusa <code>0.45 mm</code> slice 100% gap-free 1-bead blades.</p>
  </div>
  <div class="spec-card">
  <h3>🧁 2-Part Cutter + Stamp Pair</h3>
  <p>Generates both components side-by-side in a single <code>.STL</code> file: the outer stepped <code>0.42 mm</code> cutter plus a separate inner embossing stamp inset by an exact <code>0.70 mm</code> radial clearance gap so clay never binds inside the cutter wall.</p>
  </div>
  <div class="spec-card">
- <h3>🕹️ Pottery Chops &amp; Cavity Seals</h3>
- <p>Also includes <strong>Handled Stamps / Pottery Chops</strong> with an integrated <code>20–26 mm</code> support-free ergonomic handle, <strong>Recessed Cavity Wax/Clay Molds</strong> (<code>≥ 1.5 mm</code> floor guard), and variable-Z <strong>Sculpted 3D Bas-Relief Plaques</strong> across 17 silhouettes.</p>
+ <h3>💎 Chiseled V-Bevel &amp; Pottery Chops</h3>
+ <p>Also includes smooth <code>35°–65°</code> <strong>Chiseled V-Bevel</strong> embossing stamps for effortless clay release (<code>0</code> credits), <strong>Handled Stamps / Pottery Chops</strong> (<code>20–26 mm</code> support-free grip), <strong>Recessed Cavity Molds</strong> (<code>≥ 1.5 mm</code> floor), and <strong>1–4 Color Polymer-Clay <code>.3MF</code> Reliefs</strong> (<a href="/guide#ams-3mf-clay" style="color:var(--amber);font-weight:700;">see 4-color clay</a>).</p>
  </div>
  </div>
  </section>
@@ -581,7 +581,7 @@
  <ul>
  <li>✓ <strong>Stepped 0.42 mm Blade:</strong> Live preview of <code>Contour Offset</code> silhouette + 3-tier Arachne cutting edge.</li>
  <li>✓ <strong>2-Part Cutter + Stamp Pair:</strong> Exporting matched side-by-side cutter and <code>0.70 mm</code>-inset stamp bodies in one <code>.STL</code>.</li>
- <li>✓ <strong>1:1 mm Slicer Import:</strong> Verifying flat <code>Z = 0</code> bed orientation and support-free geometry across all <code>24</code> Step 2B modes.</li>
+ <li>✓ <strong>1:1 mm Slicer Import:</strong> Verifying flat <code>Z = 0</code> bed orientation and support-free geometry across all <code>26</code> machine presets.</li>
  </ul>
  <div class="cta-row" style="margin-bottom:0;">
  <a href="https://app.ivolgaco.com/?preset=stamp" class="btn-primary" style="padding:10px 18px;font-size:0.9rem;">📤 Try Your Image Free →</a>
@@ -640,9 +640,9 @@
  <p class="sec-sub">Inspect Pixel2Path Studio's raw exported mesh topology and millimeter calibration in your own slicer or CAD viewer before uploading artwork — 0 login and 0 passcode required.</p>
 
  <div class="cta-row" style="margin-bottom: 14px;">
- <a href="/samples/luna-3d-stamp.stl" download class="btn-secondary">🧊 Download LUNA 3D Stamp <code>.STL</code> (47,704 Tris · <code>3F = 2E</code>)</a>
- <a href="/samples/luna-laser-patch.svg" download class="btn-secondary">⚡ Download LUNA Bezier <code>.SVG</code> (237 KB)</a>
- <a href="/samples/luna-cad-vectors.dxf" download class="btn-secondary">📐 Download LUNA R2010 <code>.DXF</code> (182 KB)</a>
+ <a href="/samples/luna-3d-stamp.stl" download class="btn-secondary">🧊 Download LUNA 3D Stamp <code>.STL</code> (2.27 MB / 2,385,284 B)</a>
+ <a href="/samples/luna-laser-patch.svg" download class="btn-secondary">⚡ Download LUNA Bezier <code>.SVG</code> (237 KB / 242,655 B)</a>
+ <a href="/samples/luna-cad-vectors.dxf" download class="btn-secondary">📐 Download LUNA R2010 <code>.DXF</code> (182 KB / 185,919 B)</a>
  <a href="/#preflight" class="btn-secondary">🛡️ 6-Gate CAD Preflight Specs</a>
  <a href="https://github.com/ivanou18-dot/pixel2path-benchmarks" target="_blank" rel="noopener noreferrer" class="btn-secondary">🔬 GitHub Benchmark Repo →</a>
  </div>
@@ -694,7 +694,7 @@
  <a href="/vault">Ready-to-Cut CAD Vault</a> •
  <a href="/troubleshooter">AI Troubleshooter</a> •
  <a href="/guide">Official User Guide</a> •
- <a href="llms.txt">LLMs Technical Spec</a> •
+ <a href="/llms.txt">LLMs Technical Spec</a> •
  <a href="mailto:contact@ivolgaco.com">contact@ivolgaco.com</a>
  </p>
  <p style="margin-top: 8px; font-size: 0.79rem; color: #CBD5E1;">
