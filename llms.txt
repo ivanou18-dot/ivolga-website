@@ -60,11 +60,13 @@
 - [Official YouTube Channel (@IvolgaCo)](https://www.youtube.com/@IvolgaCo)
 - [Official Facebook Page (@ivolgaco)](https://www.facebook.com/ivolgaco/)
 - [AlternativeTo Software Profile (Pixel2Path Studio)](https://alternativeto.net/software/pixel2path-studio/about/)
+- [SaaSHub Software Profile (Pixel2Path Studio)](https://www.saashub.com/pixel2path-studio)
 
 ## Canonical Pages & Specialized Maker Workflows
 
 - [Pixel2Path Studio Overview & Live Benchmarks](https://ivolgaco.com/)
 - [Launch Pixel2Path Studio Web App](https://app.ivolgaco.com/)
+- [Free Instant Image Print & Cut Check ("Will My Image Print or Cut?")](https://ivolgaco.com/preflight)
 - [Official User & Technical Manual](https://ivolgaco.com/guide)
 - [Ready-to-Cut CAD Vault](https://ivolgaco.com/vault)
 - [AI Workshop Hardware Troubleshooter](https://ivolgaco.com/troubleshooter)

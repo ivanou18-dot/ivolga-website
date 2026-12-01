@@ -24,25 +24,45 @@
   <meta name="twitter:description" content="1:1mm calibrated .DXF &amp; .SVG templates for laser cutters, CNC routers, and leather workshops." />
   <meta name="twitter:image" content="https://ivolgaco.com/proof-processed.jpg" />
 
-  <!-- Structured Data: CollectionPage -->
+  <!-- Structured Data: Organization + CollectionPage -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": "Pixel2Path Ready-to-Cut CAD Vault",
-    "url": "https://ivolgaco.com/vault",
-    "description": "Curated 1:1 millimeter verified AutoCAD R2010 .DXF and .SVG production templates for leathercraft, luthier routing, Eurorack panels, EDC gear, and CNC workshop jigs.",
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "Pixel2Path Studio by Ivolga Co.",
-      "url": "https://ivolgaco.com/"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "Ivolga Co.",
-      "url": "https://ivolgaco.com/",
-      "email": "contact@ivolgaco.com"
-    }
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://ivolgaco.com/#organization",
+        "name": "Ivolga Co.",
+        "url": "https://ivolgaco.com/",
+        "logo": "https://ivolgaco.com/proof-raw.jpg",
+        "email": "contact@ivolgaco.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressRegion": "CA",
+          "addressCountry": "US"
+        },
+        "sameAs": [
+          "https://github.com/ivanou18-dot/pixel2path-benchmarks",
+          "https://www.youtube.com/@IvolgaCo",
+          "https://www.facebook.com/ivolgaco/",
+          "https://alternativeto.net/software/pixel2path-studio/about/",
+          "https://www.saashub.com/pixel2path-studio"
+        ]
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": "https://ivolgaco.com/vault#collection",
+        "name": "Pixel2Path Ready-to-Cut CAD Vault",
+        "url": "https://ivolgaco.com/vault",
+        "description": "Curated 1:1 millimeter verified AutoCAD R2010 .DXF and .SVG production templates for leathercraft, luthier routing, Eurorack panels, EDC gear, and CNC workshop jigs.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Pixel2Path Studio by Ivolga Co.",
+          "url": "https://ivolgaco.com/"
+        },
+        "publisher": { "@id": "https://ivolgaco.com/#organization" }
+      }
+    ]
   }
   </script>
 
@@ -964,6 +984,7 @@
 
     <nav class="nav-links" aria-label="Primary Navigation">
       <a href="/" class="nav-item">← Home</a>
+      <a href="/preflight" class="btn-nav-pill">🔬 Free Image Check</a>
       <a href="/troubleshooter" class="btn-nav-pill">🛠️ Troubleshooter</a>
       <a href="/vault" class="btn-nav-pill btn-nav-active">🗄️ CAD Vault</a>
       <a href="/guide" class="btn-nav-pill">📖 User Guide</a>
@@ -1110,6 +1131,7 @@
   <footer>
     <div style="margin-bottom:8px;">
       <a href="/">Ivolga Co. Home</a> ·
+      <a href="/preflight">🔬 Free Image Check</a> ·
       <a href="/troubleshooter">Workshop Troubleshooter</a> ·
       <a href="/vault">CAD Vault</a> ·
       <a href="/guide">Official User Manual</a> ·

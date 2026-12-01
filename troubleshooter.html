@@ -31,18 +31,38 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "@id": "https://ivolgaco.com/troubleshooter#webapp",
-    "name": "Ivolga Co. AI Workshop Hardware Troubleshooter",
-    "url": "https://ivolgaco.com/troubleshooter",
-    "applicationCategory": "DesignApplication",
-    "operatingSystem": "All (Web Browser — Windows, macOS, Linux, iOS, Android)",
-    "description": "Interactive multimodal workshop troubleshooter for 3D printers, laser cutters, vinyl plotters, steel-rule clicker dies, and CNC routers. Diagnoses uploaded photos and explains fixes in plain English.",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Ivolga Co.",
-      "url": "https://ivolgaco.com/"
-    }
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://ivolgaco.com/#organization",
+        "name": "Ivolga Co.",
+        "url": "https://ivolgaco.com/",
+        "logo": "https://ivolgaco.com/proof-raw.jpg",
+        "email": "contact@ivolgaco.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressRegion": "CA",
+          "addressCountry": "US"
+        },
+        "sameAs": [
+          "https://github.com/ivanou18-dot/pixel2path-benchmarks",
+          "https://www.youtube.com/@IvolgaCo",
+          "https://www.facebook.com/ivolgaco/",
+          "https://alternativeto.net/software/pixel2path-studio/about/",
+          "https://www.saashub.com/pixel2path-studio"
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://ivolgaco.com/troubleshooter#webapp",
+        "name": "Ivolga Co. AI Workshop Hardware Troubleshooter",
+        "url": "https://ivolgaco.com/troubleshooter",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "All (Web Browser — Windows, macOS, Linux, iOS, Android)",
+        "description": "Interactive multimodal workshop troubleshooter for 3D printers, laser cutters, vinyl plotters, steel-rule clicker dies, and CNC routers. Diagnoses uploaded photos and explains fixes in plain English.",
+        "publisher": { "@id": "https://ivolgaco.com/#organization" }
+      }
+    ]
   }
   </script>
 
@@ -1148,6 +1168,7 @@
 
     <nav class="nav-links" aria-label="Primary Navigation">
       <a href="/" class="nav-item">← Home</a>
+      <a href="/preflight" class="btn-nav-pill">🔬 Free Image Check</a>
       <a href="/troubleshooter" class="btn-nav-pill btn-nav-active">🛠️ Troubleshooter</a>
       <a href="/vault" class="btn-nav-pill">🗄️ CAD Vault</a>
       <a href="/guide" class="btn-nav-pill">📖 User Guide</a>
@@ -1336,6 +1357,7 @@
   <footer>
     <div style="margin-bottom:8px;">
       <a href="/">Ivolga Co. Home</a> ·
+      <a href="/preflight">🔬 Free Image Check</a> ·
       <a href="/troubleshooter">Workshop Troubleshooter</a> ·
       <a href="/vault">CAD Vault</a> ·
       <a href="/guide">Official User Manual</a> ·
