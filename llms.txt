@@ -58,9 +58,15 @@
 - [LUNA Unmirrored AutoCAD R2010 Vector (.DXF)](https://ivolgaco.com/samples/luna-cad-vectors.dxf): `185,919` bytes (`$ACADVER = AC1024`, `$INSUNITS = 4` `mm`, `174 / 174` closed `LWPOLYLINE` loops across `LASER_OR_CUT_PATHS` & `SCALE_REF_50MM`).
 - [Open Benchmark Repository (GitHub)](https://github.com/ivanou18-dot/pixel2path-benchmarks)
 - [Official YouTube Channel (@IvolgaCo)](https://www.youtube.com/@IvolgaCo)
-- [Official Facebook Page (@ivolgaco)](https://www.facebook.com/ivolgaco/)
 - [AlternativeTo Software Profile (Pixel2Path Studio)](https://alternativeto.net/software/pixel2path-studio/about/)
 - [SaaSHub Software Profile (Pixel2Path Studio)](https://www.saashub.com/pixel2path-studio)
+
+## Official Tutorials
+
+- [Logo to 4-Color Bambu .3MF Sign with Sealed NFC Auto-Pause (No Hand Painting or Glue) | Tutorial (1:46)](https://www.youtube.com/watch?v=PRqTlQBYa0U)
+- [Convert Any Image into a 3D Printable Clay Cutter, Stamp & Wax Seal STL (No CAD) (2:05)](https://www.youtube.com/watch?v=RHDxY-ARYvA)
+- [Convert Any PNG to 1:1mm LightBurn Laser Cut & Engrave SVG (Auto Ring Tab & Stitch Holes) (1:38)](https://www.youtube.com/watch?v=uY-da6IkDlE)
+- [Convert Multi-Color PNG to 1:1mm Vinyl Sticker Halo & Bridged Stencil SVG (Illustrator & Cricut) (1:37)](https://www.youtube.com/watch?v=6DEXFxm-Ap0)
 
 ## Canonical Pages & Specialized Maker Workflows
 

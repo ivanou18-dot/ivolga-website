@@ -55,7 +55,6 @@
  "sameAs": [
  "https://github.com/ivanou18-dot/pixel2path-benchmarks",
  "https://www.youtube.com/@IvolgaCo",
- "https://www.facebook.com/ivolgaco/",
  "https://alternativeto.net/software/pixel2path-studio/about/",
  "https://www.saashub.com/pixel2path-studio"
  ]
@@ -133,6 +132,21 @@
  "url": "https://buy.stripe.com/bJe4gBakGaKi5f5cHvfjG01"
  }
  ]
+ },
+ {
+ "@type": "VideoObject",
+ "@id": "https://ivolgaco.com/#video-3mf-nfc",
+ "name": "Logo to 4-Color Bambu .3MF Sign with Sealed NFC Auto-Pause (No Hand Painting or Glue) | Tutorial",
+ "description": "Step-by-step walkthrough in Pixel2Path Studio converting any logo into a zero-gap 4-color Bambu Studio, OrcaSlicer, and PrusaSlicer .3MF sign with a sealed internal Ø 25 mm NFC chamber and automatic slicer pause (M400 U1 / M601 at Layer 14 / Z = 2.28 mm) — zero hand painting or exposed glue required.",
+ "thumbnailUrl": [
+ "https://i.ytimg.com/vi/PRqTlQBYa0U/maxresdefault.jpg",
+ "https://i.ytimg.com/vi/PRqTlQBYa0U/hqdefault.jpg"
+ ],
+ "uploadDate": "2026-12-06T00:00:00+00:00",
+ "duration": "PT1M46S",
+ "contentUrl": "https://www.youtube.com/watch?v=PRqTlQBYa0U",
+ "embedUrl": "https://www.youtube-nocookie.com/embed/PRqTlQBYa0U",
+ "publisher": { "@id": "https://ivolgaco.com/#organization" }
  },
  {
  "@type": "FAQPage",
@@ -999,6 +1013,117 @@
  .spotlight-3d-card.clay-accent {
  border-color: rgba(45, 212, 191, 0.32);
  border-top-color: #2DD4BF;
+ grid-column: 1 / -1;
+ }
+ .spotlight-3d-card.spotlight-3d-video-card {
+ grid-column: 1 / -1;
+ display: grid;
+ grid-template-columns: 1.12fr 0.88fr;
+ gap: 18px;
+ align-items: center;
+ }
+ .spotlight-3d-video-copy {
+ display: flex;
+ flex-direction: column;
+ gap: 9px;
+ }
+ /* Privacy-Enhanced Click-to-Play YouTube Facade (100% Static at Rest) */
+ .yt-facade {
+ position: relative;
+ width: 100%;
+ aspect-ratio: 16 / 9;
+ border-radius: 10px;
+ overflow: hidden;
+ background: #07090E;
+ border: 1px solid #2D364A;
+ }
+ .yt-facade-btn {
+ position: relative;
+ width: 100%;
+ height: 100%;
+ padding: 0;
+ border: 0;
+ background-color: #090C14;
+ background-image:
+ radial-gradient(circle at 50% 45%, rgba(255, 179, 0, 0.14) 0%, rgba(9, 12, 20, 0) 68%),
+ linear-gradient(rgba(255, 179, 0, 0.05) 1px, transparent 1px),
+ linear-gradient(90deg, rgba(255, 179, 0, 0.05) 1px, transparent 1px);
+ background-size: 100% 100%, 24px 24px, 24px 24px;
+ cursor: pointer;
+ display: block;
+ text-align: left;
+ color: inherit;
+ font: inherit;
+ }
+ .yt-facade-thumb {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ display: block;
+ }
+ .yt-facade-scrim {
+ position: absolute;
+ inset: 0;
+ background: linear-gradient(180deg, rgba(11, 13, 19, 0.16) 0%, rgba(11, 13, 19, 0.62) 100%);
+ pointer-events: none;
+ }
+ .yt-play-badge {
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ transform: translate(-50%, -50%);
+ width: 64px;
+ height: 46px;
+ border-radius: 12px;
+ background: var(--amber);
+ border: 2px solid #FFFFFF;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+ transition: background-color 0.15s ease, transform 0.15s ease;
+ pointer-events: none;
+ }
+ .yt-facade-btn:hover .yt-play-badge,
+ .yt-facade-btn:focus-visible .yt-play-badge {
+ background: var(--amber-hover);
+ transform: translate(-50%, -50%) scale(1.05);
+ }
+ .yt-facade-btn:focus-visible {
+ outline: 2px solid var(--amber);
+ outline-offset: 2px;
+ }
+ .yt-facade-meta {
+ position: absolute;
+ left: 10px;
+ bottom: 9px;
+ right: 10px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ flex-wrap: wrap;
+ gap: 6px;
+ pointer-events: none;
+ }
+ .yt-facade-pill {
+ background: rgba(11, 13, 19, 0.88);
+ color: #F8FAFC;
+ border: 1px solid rgba(255, 179, 0, 0.5);
+ border-radius: 6px;
+ padding: 4px 9px;
+ font-size: 0.72rem;
+ font-weight: 800;
+ letter-spacing: 0.2px;
+ }
+ .yt-facade-iframe {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ border: 0;
+ display: block;
  }
  .spotlight-3d-card:hover {
  border-color: var(--amber);
@@ -1659,7 +1784,7 @@
  @media (max-width: 920px) {
  .hero-split { grid-template-columns: 1fr; }
  .hero-cta-stack { max-width: 100%; }
- .pricing-grid, .headache-bento-grid, .spotlight-3d-grid { grid-template-columns: 1fr; }
+ .pricing-grid, .headache-bento-grid, .spotlight-3d-grid, .spotlight-3d-card.spotlight-3d-video-card { grid-template-columns: 1fr; }
  .preflight-grid { grid-template-columns: repeat(2, 1fr); }
  .hw-strip { grid-template-columns: repeat(2, 1fr); }
  .nav-links a.nav-item { display: none; }
@@ -1683,6 +1808,10 @@
  .p2p-lb-header, .p2p-lb-footer { padding: 10px 12px; }
  .p2p-lb-viewport img { max-height: 66vh; }
  .p2p-lb-nav { width: 100%; justify-content: space-between; }
+ .yt-play-badge { width: 54px; height: 38px; top: 43%; border-radius: 10px; }
+ .yt-facade-meta { left: 8px; right: 8px; bottom: 7px; }
+ .yt-facade-pill { font-size: 0.68rem; padding: 3px 8px; }
+ .yt-pill-privacy { display: none; }
  }
  </style>
 </head>
@@ -1918,17 +2047,33 @@
 
  <!-- Sleek 2-Card Dark-Glass 3D Spotlight (4-Color AMS / Wall Tiles / NFC + Studio Clay / 3D Topo Maps) -->
  <div class="spotlight-3d-grid" aria-label="4-Color 3MF Signs, Multi-Tile Wall Art, NFC Auto-Pause, Studio Clay Reliefs, and 3D Topo Maps">
- <article class="spotlight-3d-card">
+ <article class="spotlight-3d-card spotlight-3d-video-card" id="smart-signs-spotlight">
+ <div class="spotlight-3d-video-copy">
  <div>
  <span class="spotlight-kicker">✨ Multi-Slicer .3MF + .STL + .ZIP</span>
  <h3>🎨 4-Color AMS Signs, Multi-Tile Walls &amp; NFC/Magnet Vaults</h3>
  <p style="margin-top: 6px;">
- Export zero-gap <strong>1–4 color AMS <code>.3MF</code> assemblies</strong> for Bambu, Orca &amp; PrusaSlicer—complete with 1-click rear press-fit or <strong>sealed auto-pause <code>Ø 25 mm</code> NFC &amp; magnet vaults</strong>, single plaques up to <strong><code>420 mm</code></strong>, or <strong>Multi-Tile Wall, Backlit LED &amp; Cast-Mold <code>.ZIP</code> kits</strong> in <code>ft / in</code> with blind Cinch-Bowties &amp; 1:1 mounting blueprints. <a href="https://app.ivolgaco.com/?preset=magnet" rel="nofollow" style="color:#7DD3FC;font-weight:800;text-decoration:underline;">Launch Signs &amp; Magnets →</a>
+ Export zero-gap <strong>1–4 color AMS <code>.3MF</code> assemblies</strong> for Bambu, Orca &amp; PrusaSlicer—complete with 1-click rear press-fit or <strong>sealed auto-pause <code>Ø 25 mm</code> NFC &amp; magnet vaults</strong>, single plaques up to <strong><code>420 mm</code></strong>, or <strong>Multi-Tile Wall, Backlit LED &amp; Cast-Mold <code>.ZIP</code> kits</strong> in <code>ft / in</code> with blind Cinch-Bowties &amp; 1:1 mounting blueprints. <a href="https://app.ivolgaco.com/?preset=magnet" rel="nofollow" style="color:#7DD3FC;font-weight:800;text-decoration:underline;">Launch Signs &amp; Magnets →</a> · <a href="https://www.youtube.com/watch?v=PRqTlQBYa0U" target="_blank" rel="noopener noreferrer" style="color:var(--amber);font-weight:800;text-decoration:underline;">Watch on YouTube (1:46) ↗</a>
  </p>
  </div>
  <div class="spotlight-chip-row">
  <span class="spotlight-chip">📲 Ø25mm NFC &amp; Ø8.2–15.2mm Magnet Auto-Pause</span>
  <span class="spotlight-chip">🧱 Up to 36 Wall Tiles + 18/28mm LED Channels</span>
+ </div>
+ </div>
+
+ <div class="yt-facade">
+ <button type="button" class="yt-facade-btn" data-yt-id="PRqTlQBYa0U" data-yt-title="Logo to 4-Color Bambu .3MF Sign with Sealed NFC Auto-Pause (No Hand Painting or Glue) | Tutorial" aria-label="Play video: Logo to 4-Color Bambu .3MF Sign with Sealed NFC Auto-Pause (No Hand Painting or Glue) | Tutorial">
+ <img class="yt-facade-thumb" src="https://i.ytimg.com/vi/PRqTlQBYa0U/maxresdefault.jpg" alt="YouTube tutorial thumbnail: Logo to 4-Color Bambu .3MF Sign with Sealed NFC Auto-Pause (No Hand Painting or Glue)" width="1280" height="720" loading="lazy" decoding="async" onload="if(this.naturalWidth<=120&&this.src.indexOf('maxresdefault.jpg')!==-1){this.src='https://i.ytimg.com/vi/PRqTlQBYa0U/hqdefault.jpg';}else if(this.naturalWidth<=120){this.style.opacity='0';}" onerror="if(this.src.indexOf('hqdefault.jpg')===-1){this.src='https://i.ytimg.com/vi/PRqTlQBYa0U/hqdefault.jpg';}else{this.style.opacity='0';}" />
+ <span class="yt-facade-scrim" aria-hidden="true"></span>
+ <span class="yt-play-badge" aria-hidden="true">
+ <svg width="21" height="21" viewBox="0 0 24 24" fill="#0B0D13"><polygon points="6,4 20,12 6,20"/></svg>
+ </span>
+ <span class="yt-facade-meta">
+ <span class="yt-facade-pill">▶ Click to Play Walkthrough (1:46)</span>
+ <span class="yt-facade-pill yt-pill-privacy">🔒 Privacy-Enhanced Embed</span>
+ </span>
+ </button>
  </div>
  </article>
 
@@ -2771,6 +2916,27 @@
  advPills.forEach(function (p) {
  p.addEventListener('mouseenter', function () { clampAdvPopover(p); });
  p.addEventListener('focus', function () { clampAdvPopover(p); });
+ });
+ })();
+
+ (function () {
+ document.querySelectorAll('.yt-facade-btn').forEach(function (btn) {
+ btn.addEventListener('click', function () {
+ var id = btn.getAttribute('data-yt-id');
+ var title = btn.getAttribute('data-yt-title') || 'Pixel2Path Studio Video Walkthrough';
+ if (!id) return;
+ var wrap = btn.closest('.yt-facade');
+ if (!wrap) return;
+ var iframe = document.createElement('iframe');
+ iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
+ iframe.title = title;
+ iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+ iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+ iframe.setAttribute('allowfullscreen', '');
+ iframe.className = 'yt-facade-iframe';
+ wrap.innerHTML = '';
+ wrap.appendChild(iframe);
+ });
  });
  })();
  </script>
