@@ -1,13 +1,14 @@
 /* ==========================================================================
- * Pixel2Path Studio — "Will My Image Print or Cut?" Cockpit Controller
- * Implements the Reversed-Logic Pre-Flight Gate (zero green blobs on photos!),
- * 3-State Safe-Minimum Pill, 2-Pill View Toggle (🔬 Thickness X-Ray |
- * 🎨 Color Print Mockup) with live solid-color repainting & 👁️ Solo layer view,
- * strict 3D-only Multi-Tile gating, and adaptive Step 3 actions.
+ * Pixel2Path Studio — "Will My Image Print or Cut?" Cockpit Controller (v8)
+ * Combines HEAD's signature jewel-toned contours, warm amber-gold / cyan pill
+ * hierarchy, and 3-pill Step 3 export stack (borderless 300-DPI .PNG first)
+ * with the compact intro, 3-word beginner subtitles, Readiness Verdict banner,
+ * live X-Ray tolerance caption, collapsible Advanced Settings drawer, and
+ * mobile touch ergonomics.
  * ========================================================================== */
 
-import { loadHollyEmblemImage, createCocoaStickerImage, loadDogDemoImage } from './preflight-demos.js?v=6';
-import { exportBorderlessResizedPng, exportXRaySummaryCardPng } from './preflight-scorecard.js?v=6';
+import { loadHollyEmblemImage, createCocoaStickerImage, loadDogDemoImage } from './preflight-demos.js?v=9';
+import { exportBorderlessResizedPng, exportXRaySummaryCardPng } from './preflight-scorecard.js?v=9';
 
 const MM_PER_INCH = 25.4;
 const MIN_MM = 5;
@@ -20,6 +21,17 @@ const MACHINE_META = {
   'vinyl':   { label: 'Vinyl Plotter',   short: 'Vinyl (300mm)',   defaultBed: 300 },
   'clicker': { label: 'Clicker Die',     short: 'Clicker (198mm)', defaultBed: 198 },
   'cnc':     { label: 'CNC / Brass Die', short: 'CNC (220mm)',     defaultBed: 220 }
+};
+
+/* Exact machine & nozzle tolerances synchronized 1:1 with preflight-xray-worker.js */
+const MACHINE_TOLERANCES = {
+  '3d_nozzle04': { minWallMm: 0.45, minGapMm: 0.52, fullLabel: '3D Printer · 0.4mm Nozzle' },
+  '3d_nozzle02': { minWallMm: 0.24, minGapMm: 0.30, fullLabel: '3D Printer · 0.2mm Fine' },
+  '3d_clay':     { minWallMm: 0.42, minGapMm: 0.70, fullLabel: '3D Printer · Clay Cutter' },
+  'laser':       { minWallMm: 0.12, minGapMm: 0.35, fullLabel: 'Laser Engraver' },
+  'vinyl':       { minWallMm: 0.75, minGapMm: 0.75, fullLabel: 'Vinyl Plotter' },
+  'clicker':     { minWallMm: 0.71, minGapMm: 0.85, fullLabel: 'Clicker Die' },
+  'cnc':         { minWallMm: 0.38, minGapMm: 0.44, fullLabel: 'CNC / Brass Die' }
 };
 
 const NAMED_SPOOLS = [
@@ -75,9 +87,9 @@ const state = {
   dispHeight: 0,
   baseDispRgba: null,
   colorMode: 'none',    // 'none' | 'two_tone' | 'multi_color'
-  twoToneInkCov: null,  // 0..255 smooth ink alpha for 1-color 2-Tone Material/Ink preview
+  twoToneInkCov: null,  // 0..255 smooth ink alpha for 1-color 2-Tone Material preview
   dispSpoolMap: null,   // 0..3 solid spool region, 255 = clean background/plaque base
-  dispEdgeAlpha: null,  // 0..255 coverage for crisp anti-aliased Color Print Mockup edges
+  dispEdgeAlpha: null,  // 0..255 coverage for crisp anti-aliased Color Mockup edges
   swatches: [],
   highlightedSpool: -1, // -1 = all layers, 0..3 = Solo layer view
   downloadColorChoice: 'custom', // 'original' | 'custom'
@@ -98,6 +110,7 @@ const state = {
   contrastOffset: 0,
 
   jobCounter: 0,
+  latestFullJobSent: 0,
   latestAnalysis: null,
   pendingSizeUpdate: false
 };
@@ -185,13 +198,13 @@ function getMachineWorkerKey() {
   return state.machineId;
 }
 
+function getActiveToleranceSpec() {
+  return MACHINE_TOLERANCES[getMachineWorkerKey()] || MACHINE_TOLERANCES['3d_nozzle04'];
+}
+
 function formatUnitVal(mm, decimalsIn = 2) {
   if (state.unit === 'in') return Number((mm / MM_PER_INCH).toFixed(decimalsIn));
   return Math.round(mm * 10) / 10;
-}
-
-function formatBothUnits(mm) {
-  return `${Math.round(mm)} mm / ${(mm / MM_PER_INCH).toFixed(1)}"`;
 }
 
 function showToast(msg) {
@@ -200,6 +213,46 @@ function showToast(msg) {
   els.toast.classList.add('is-visible');
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => els.toast.classList.remove('is-visible'), 2100);
+}
+
+function getStudioDeepLinkUrl(tilePlanActive = false, isMultiColorFlat = false) {
+  const currentW = Math.max(MIN_MM, Math.round(state.widthMm));
+  const presetMap = { '3d': 'stamp', laser: 'laser', vinyl: 'vinyl', clicker: 'clicker', cnc: 'cnc' };
+  let activePreset = presetMap[state.machineId] || 'stamp';
+
+  if (state.machineId === '3d') {
+    if (state.printerMode === 'clay') {
+      activePreset = 'clay';
+    } else if ((supportsMultiTileWall() && tilePlanActive) || isMultiColorFlat) {
+      activePreset = 'magnet';
+    } else {
+      activePreset = 'stamp';
+    }
+  }
+  return `https://app.ivolgaco.com/?preset=${activePreset}&w=${currentW}`;
+}
+
+function updateXRayThresholdCaption() {
+  if (!els.xrayThresholdCaption) return;
+  const wMm = Math.max(MIN_MM, Math.round(state.widthMm));
+  const hMm = Math.max(MIN_MM, Math.round(state.widthMm * state.aspectRatio));
+  const tol = getActiveToleranceSpec();
+  const minWallStr = tol.minWallMm.toFixed(2);
+  const minGapStr = tol.minGapMm.toFixed(2);
+
+  if (els.verdictMachineTag) {
+    els.verdictMachineTag.textContent = tol.fullLabel;
+  }
+
+  const isGated = Boolean(state.latestAnalysis && !state.latestAnalysis.xrayCompatible && !state.showRawBwOverride);
+  if (isGated) {
+    els.xrayThresholdCaption.innerHTML =
+      `Inspecting minimum wall (<strong>&ge; ${minWallStr} mm</strong>) and gap (<strong>&ge; ${minGapStr} mm</strong>) tolerances at <strong>${wMm} &times; ${hMm} mm</strong> (${tol.fullLabel}) &middot; X-Ray paused for camera photo.`;
+    return;
+  }
+
+  els.xrayThresholdCaption.innerHTML =
+    `Inspecting minimum wall (<strong>&ge; ${minWallStr} mm</strong>) and gap (<strong>&ge; ${minGapStr} mm</strong>) tolerances at <strong>${wMm} &times; ${hMm} mm</strong> (${tol.fullLabel}).`;
 }
 
 function syncMachineModeVisibility() {
@@ -253,10 +306,11 @@ function syncMachineModeVisibility() {
   }
 
   syncDimensionInputsFromMm();
+  updateXRayThresholdCaption();
 }
 
 /* ==========================================================================
- * 2-Tone Material/Ink & 3-4 Spool Mockup Builder + Live Layer Renderer
+ * 2-Tone Material & 3-4 Spool Mockup Builder + Live Layer Renderer
  * ========================================================================== */
 function buildDisplaySpoolMap(rawSwatches, bgRgb, colorMode) {
   state.colorMode = colorMode || 'none';
@@ -289,7 +343,6 @@ function buildDisplaySpoolMap(rawSwatches, bgRgb, colorMode) {
 
   const n = w * h;
 
-  // 1-Color Line Art Mode -> Smooth anti-aliased ink coverage between Backing (0) and Design/Ink (1)
   if (state.colorMode === 'two_tone') {
     const sBack = state.swatches[0];
     const sInk = state.swatches[1];
@@ -304,7 +357,6 @@ function buildDisplaySpoolMap(rawSwatches, bgRgb, colorMode) {
       const r = src[p], g = src[p + 1], b = src[p + 2];
       let t = ((r - sBack.origR) * dR + (g - sBack.origG) * dG + (b - sBack.origB) * dB) / vecLenSq;
       if (state.invert) t = 1 - t;
-      // Clean JPEG compression noise floor/ceiling while keeping silky anti-aliased edges
       if (t <= 0.045) t = 0;
       else if (t >= 0.955) t = 1;
       else t = (t - 0.045) / 0.91;
@@ -316,7 +368,6 @@ function buildDisplaySpoolMap(rawSwatches, bgRgb, colorMode) {
     return;
   }
 
-  // Multi-Color (3-4 Spools) Mode
   state.twoToneInkCov = null;
   const map = new Uint8Array(n);
   const edgeAlpha = new Uint8Array(n);
@@ -348,11 +399,9 @@ function buildDisplaySpoolMap(rawSwatches, bgRgb, colorMode) {
     }
     map[i] = bestK;
     if (bestD <= 550 && distBg >= 85) pureMask[i] = 1;
-    // Smooth anti-aliased edge blend against white sticker backing
     edgeAlpha[i] = distBg >= 85 ? 255 : Math.round(((distBg - 26) / 59) * 255);
   }
 
-  // Clean 1-2px anti-aliased color transitions between touching solid colors so third-color halos never appear
   const refined = new Uint8Array(map);
   for (let y = 2; y < h - 2; y++) {
     const row = y * w;
@@ -402,14 +451,12 @@ function renderTwoToneBuffer(w, h, hl) {
     const cov = covArr[i] / 255;
 
     if (hl === 0) {
-      // Solo Backing / Surface Layer
       const backWeight = 1 - cov;
       out[p]     = Math.round(sBack.r * backWeight + 18 * cov);
       out[p + 1] = Math.round(sBack.g * backWeight + 24 * cov);
       out[p + 2] = Math.round(sBack.b * backWeight + 38 * cov);
       out[p + 3] = 255;
     } else if (hl === 1) {
-      // Solo Design / Ink Layer on dark studio mat
       out[p]     = Math.round(sInk.r * cov + 18 * (1 - cov));
       out[p + 1] = Math.round(sInk.g * cov + 24 * (1 - cov));
       out[p + 2] = Math.round(sInk.b * cov + 38 * (1 - cov));
@@ -434,9 +481,9 @@ function renderLeftStageCanvas() {
   const data = state.latestAnalysis;
   const xrayCompatible = Boolean(data && data.xrayCompatible);
 
-  // Sync Stage Chrome (Wipe Knob, X-Ray Canvas, Corner Tags, Gate Badge)
+  updateXRayThresholdCaption();
+
   if (!xrayCompatible) {
-    // Reversed-Logic Gate Active -> Clean Original Photo by default (ZERO green blobs!)
     ctx.putImageData(new ImageData(new Uint8ClampedArray(src), w, h), 0, 0);
     const showOverride = Boolean(state.showRawBwOverride);
     if (els.xrayCanvas) els.xrayCanvas.hidden = !showOverride;
@@ -459,7 +506,6 @@ function renderLeftStageCanvas() {
 
   if (els.gateStageBadge) els.gateStageBadge.hidden = true;
 
-  // Color Print Mockup Mode (2-Tone Material/Ink OR 3-4 Solid Spools)
   if (state.viewMode === 'mockup' && state.swatches.length >= 2) {
     if (els.xrayCanvas) els.xrayCanvas.hidden = true;
     if (els.wipeDivider) els.wipeDivider.hidden = true;
@@ -521,7 +567,7 @@ function renderLeftStageCanvas() {
     }
   }
 
-  // Standard Thickness X-Ray Wipe Mode (also reflects any custom spool recolor on left half)
+  // Standard Thickness X-Ray Wipe Mode
   if (els.xrayCanvas) els.xrayCanvas.hidden = false;
   if (els.wipeDivider) els.wipeDivider.hidden = false;
   if (els.xrayLegend) els.xrayLegend.hidden = false;
@@ -584,6 +630,12 @@ function syncViewModeChrome() {
       : `🎨 ${count}-Color Mockup & Palette →`;
   }
 
+  if (els.spoolCardHeading) {
+    els.spoolCardHeading.textContent = (count <= 2)
+      ? '🎨 2-Tone Print / Material Preview'
+      : `🎨 ${count}-Color Spool & Palette Preview`;
+  }
+
   if (els.colorPreviewCard) {
     els.colorPreviewCard.classList.toggle('is-mockup-active', isMockup);
   }
@@ -599,16 +651,21 @@ function syncViewModeChrome() {
   }
 }
 
+function scrollColorCardIntoViewIfNeeded() {
+  if (state.viewMode !== 'mockup' || !els.colorPreviewCard || els.colorPreviewCard.hidden) return;
+  const rect = els.colorPreviewCard.getBoundingClientRect();
+  if (rect.bottom > window.innerHeight || rect.top < 72) {
+    els.colorPreviewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
 function setViewMode(mode, scrollCard2 = false) {
   state.viewMode = (mode === 'mockup') ? 'mockup' : 'xray';
   syncViewModeChrome();
   renderLeftStageCanvas();
 
-  if (scrollCard2 && state.viewMode === 'mockup' && els.colorPreviewCard && !els.colorPreviewCard.hidden) {
-    const rect = els.colorPreviewCard.getBoundingClientRect();
-    if (rect.bottom > window.innerHeight || rect.top < 72) {
-      els.colorPreviewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+  if (scrollCard2 && state.viewMode === 'mockup') {
+    scrollColorCardIntoViewIfNeeded();
   }
 }
 
@@ -619,13 +676,9 @@ function renderSpoolPillsUI() {
   const hasCustomColors = state.swatches.some((s) => s.isCustom);
 
   if (els.spoolCardHeading) {
-    els.spoolCardHeading.textContent = (count === 2)
+    els.spoolCardHeading.textContent = (count <= 2)
       ? '🎨 2-Tone Print / Material Preview'
       : `🎨 ${count}-Color Spool & Palette Preview`;
-  }
-  if (els.spoolHelperHint) {
-    els.spoolHelperHint.innerHTML =
-      'Click any color circle to select a custom color from the palette and click 📋 to copy it to your project — or click <strong>Solo</strong> to inspect one layer.';
   }
 
   els.spoolSwatchesGrid.innerHTML = state.swatches.map((sw, idx) => {
@@ -697,22 +750,25 @@ function resetAllSpoolColors() {
  * Worker Communication
  * ========================================================================== */
 function initWorker() {
-  worker = new Worker('/assets/js/preflight-xray-worker.js?v=6');
+  worker = new Worker('/assets/js/preflight-xray-worker.js?v=9');
   worker.onerror = (err) => {
     console.error('Preflight Worker Error:', err.message, err.filename, err.lineno);
   };
   worker.onmessage = (e) => {
     const data = e.data || {};
     if (data.type !== 'ANALYSIS_RESULT') return;
-    if (data.jobId < state.jobCounter - 2 && !data.fullAnalysis) return;
+    if (data.fullAnalysis && data.jobId < state.latestFullJobSent) return;
+    if (!data.fullAnalysis && data.jobId < state.jobCounter) return;
     state.latestAnalysis = data;
     document.body.setAttribute('data-analysis-job', String(data.jobId));
+    if (!state.pendingSizeUpdate && data.jobId >= state.jobCounter) {
+      document.body.setAttribute('data-busy', '0');
+    }
     if (data.fullAnalysis) {
       document.body.setAttribute('data-full-job', String(data.jobId));
       state.viewMode = 'xray';
       state.showRawBwOverride = false;
       if (els.rawBwToggle) els.rawBwToggle.checked = false;
-      if (els.rawBwOverrideDetails) els.rawBwOverrideDetails.open = false;
 
       if (data.xrayCompatible && Array.isArray(data.swatches) && data.swatches.length >= 2) {
         buildDisplaySpoolMap(data.swatches, data.bgRgb, data.colorMode || 'two_tone');
@@ -743,6 +799,8 @@ function renderXRayCanvas(buffer, w, h) {
 function sendFullAnalysis() {
   if (!state.rgbaCopy || !worker) return;
   const jobId = ++state.jobCounter;
+  state.latestFullJobSent = jobId;
+  document.body.setAttribute('data-busy', '1');
   const copyBuf = state.rgbaCopy.slice().buffer;
   worker.postMessage({
     type: 'ANALYZE_IMAGE',
@@ -762,6 +820,7 @@ function sendFullAnalysis() {
 
 function scheduleSizeEvaluation() {
   if (!state.hasImage || !worker) return;
+  document.body.setAttribute('data-busy', '1');
   if (state.pendingSizeUpdate) return;
   state.pendingSizeUpdate = true;
   requestAnimationFrame(() => {
@@ -795,10 +854,10 @@ function runGentleWipeNudgeOnce() {
     return;
   }
   const start = performance.now();
-  const duration = 850;
+  const duration = 700;
   function step(now) {
     const t = Math.min(1, (now - start) / duration);
-    const offset = Math.sin(t * Math.PI * 2) * 8 * (1 - t * 0.5);
+    const offset = Math.sin(t * Math.PI * 2) * 7 * (1 - t * 0.5);
     setWipePercent(50 + offset);
     if (t < 1) requestAnimationFrame(step);
     else setWipePercent(50);
@@ -859,15 +918,21 @@ async function ingestImageElement(img, label, demoId = '', initialWidthMm = 50) 
   state.rgbaCopy = new Uint8ClampedArray(wCtx.getImageData(0, 0, workW, workH).data);
 
   state.hasImage = true;
-  els.uploadStage.hidden = true;
-  els.cockpitWrap.hidden = false;
-  els.activeFileBadge.textContent = `${state.imageLabel} (${natW}×${natH} px)`;
+  if (els.uploadStage) els.uploadStage.hidden = true;
+  if (els.cockpitWrap) els.cockpitWrap.hidden = false;
+  if (els.mobileStickyBar) els.mobileStickyBar.classList.add('is-ready');
+  document.body.classList.add('has-mobile-bar');
+
+  if (els.activeFileBadge) {
+    els.activeFileBadge.textContent = `${state.imageLabel} (${natW}×${natH} px) · Drop or Ctrl+V`;
+  }
 
   document.querySelectorAll('[data-starter-pill]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.getAttribute('data-starter-pill') === demoId);
   });
 
   syncDimensionInputsFromMm();
+  updateXRayThresholdCaption();
   setWipePercent(50);
   sendFullAnalysis();
   runGentleWipeNudgeOnce();
@@ -880,6 +945,7 @@ function handleFileObject(file) {
     showToast('Please choose a PNG, JPG, WEBP, BMP, or GIF image.');
     return;
   }
+  document.body.setAttribute('data-busy', '1');
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => {
@@ -889,6 +955,7 @@ function handleFileObject(file) {
   };
   img.onerror = () => {
     URL.revokeObjectURL(url);
+    document.body.setAttribute('data-busy', '0');
     showToast('Could not read that image file. Try another PNG or JPG.');
   };
   img.src = url;
@@ -918,20 +985,32 @@ function syncDimensionInputsFromMm() {
     btn.classList.toggle('is-active', Math.abs(roundedMm - pMm) <= 1);
   });
 
-  updateStep3SizeCopy();
+  updateStep3SizeAndStudioLinks();
+  updateXRayThresholdCaption();
 }
 
-function updateStep3SizeCopy() {
+function updateStep3SizeAndStudioLinks() {
   const wMm = Math.max(MIN_MM, Math.round(state.widthMm));
   const hMm = Math.max(MIN_MM, Math.round(state.widthMm * state.aspectRatio));
   if (els.btnSaveCheckCard) {
     els.btnSaveCheckCard.textContent = `⬇️ Download Resized Image (.PNG — ${wMm} × ${hMm} mm)`;
   }
-  if (els.btnSaveGateDiagnostic) {
-    els.btnSaveGateDiagnostic.textContent = `⬇️ Download Resized .PNG Only (${wMm} × ${hMm} mm)`;
-  }
   if (els.step3SizeSpan) {
     els.step3SizeSpan.textContent = `${wMm} × ${hMm} mm`;
+  }
+
+  const isMultiColorFlat = Boolean(
+    state.latestAnalysis &&
+    state.latestAnalysis.xrayCompatible &&
+    state.colorMode === 'multi_color' &&
+    state.swatches.length >= 2
+  );
+  const bedMm = getActiveBedMm();
+  const tileActive = supportsMultiTileWall() && (state.widthMm > bedMm || (state.widthMm * state.aspectRatio) > bedMm);
+  const studioUrl = getStudioDeepLinkUrl(tileActive, isMultiColorFlat);
+
+  if (els.primaryStudioCta) {
+    els.primaryStudioCta.href = studioUrl;
   }
 }
 
@@ -1090,9 +1169,41 @@ function closeAllInfoPopovers(exceptEl = null) {
   });
 }
 
-function getActiveMachinePreset() {
-  const presetMap = { '3d': 'stamp', laser: 'laser', vinyl: 'vinyl', clicker: 'clicker', cnc: 'cnc' };
-  return presetMap[state.machineId] || 'stamp';
+function setMobileStickySummary(kind, mobileSummaryText) {
+  const dotCls = kind === 'safe' ? 'dot-safe' : (kind === 'fail' ? 'dot-thin' : 'dot-tight');
+  if (els.mobileStickyDot) {
+    els.mobileStickyDot.className = `status-dot ${dotCls}`;
+  }
+  if (els.mobileStickyStatus) {
+    els.mobileStickyStatus.textContent = mobileSummaryText;
+  }
+}
+
+function formatBothUnits(mm) {
+  return `${Math.round(mm)} mm / ${(mm / MM_PER_INCH).toFixed(1)}"`;
+}
+
+function renderMachineComparisonStrip(machineStrip, xrayCompatible) {
+  if (!Array.isArray(machineStrip)) return;
+  const passCount = xrayCompatible ? machineStrip.filter((m) => m.crisp).length : 0;
+
+  if (els.advancedSettingsSummary) {
+    els.advancedSettingsSummary.textContent = `⚙️ Advanced Settings & 5-Machine Comparison (${passCount}/5 Ready) ▾`;
+  }
+  if (els.machineCompatStrip) {
+    els.machineCompatStrip.innerHTML = machineStrip.map((m) => {
+      const isSelected = m.id === state.machineId;
+      const isCrisp = Boolean(xrayCompatible && m.crisp);
+      const statusTxt = !xrayCompatible
+        ? '🟠 Cleanup'
+        : (isCrisp ? '✅ Crisp' : `⚠️ ${m.safeMm}mm+`);
+      const cls = `compat-badge ${isCrisp ? 'is-crisp' : 'is-warn'} ${isSelected ? 'is-selected' : ''}`;
+      return `<button type="button" class="${cls}" data-switch-machine="${m.id}" title="Switch check to ${m.name}">
+        <span class="compat-name">${m.icon} ${m.name}</span>
+        <span class="compat-state">${statusTxt}</span>
+      </button>`;
+    }).join('');
+  }
 }
 
 function renderCockpitUI() {
@@ -1103,107 +1214,129 @@ function renderCockpitUI() {
   const allowWall = supportsMultiTileWall();
   const widthMm = state.widthMm;
   const heightMm = widthMm * state.aspectRatio;
+  const wMm = Math.max(MIN_MM, Math.round(widthMm));
+  const hMm = Math.max(MIN_MM, Math.round(heightMm));
   const bedMm = getActiveBedMm();
   const exceedsBed = widthMm > bedMm || heightMm > bedMm;
   const hasSpoolPreview = Boolean(xrayCompatible && state.swatches.length >= 2);
   const isMultiColorFlat = Boolean(xrayCompatible && state.colorMode === 'multi_color' && state.swatches.length >= 2);
   const tilePlan = computeTilePlan(widthMm, heightMm, bedMm, allowWall && isMultiColorFlat);
+  const tol = getActiveToleranceSpec();
 
-  updateStep3SizeCopy();
+  updateStep3SizeAndStudioLinks();
+  updateXRayThresholdCaption();
 
-  // Show/hide 2-Pill Stadium View Toggle above Left Canvas (Shown when xrayCompatible — both 2-Tone & Multi-Color!)
   if (els.viewToggleBar) {
     els.viewToggleBar.hidden = !hasSpoolPreview;
   }
   syncViewModeChrome();
 
+  // Sync 5-Machine Comparison inside unified Advanced Settings drawer
+  renderMachineComparisonStrip(data.machineStrip, xrayCompatible);
+
   // =========================================================================
-  // PATH B: REVERSED-LOGIC GATE (xrayCompatible === false -> Single Universal Message!)
+  // PATH B: PHOTO & BUSY-BACKGROUND GATE (xrayCompatible === false — NEVER SAFE!)
   // =========================================================================
   if (!xrayCompatible) {
     if (els.compatibleCheckBody) els.compatibleCheckBody.hidden = true;
     if (els.gateDiagnosisBox) els.gateDiagnosisBox.hidden = false;
+    if (els.rawBwOverrideWrap) els.rawBwOverrideWrap.hidden = false;
     if (els.spoolCard) els.spoolCard.hidden = true;
     if (els.wallSignCard) els.wallSignCard.hidden = true;
     if (els.giantWallPresetBtn) els.giantWallPresetBtn.hidden = true;
+    if (els.uploadTrapsBox) {
+      els.uploadTrapsBox.hidden = true;
+      els.uploadTrapsBox.innerHTML = '';
+    }
     drawPuzzleGridOverlay(tilePlan, false);
 
-    const activePreset = getActiveMachinePreset();
-    const studioUrl = `https://app.ivolgaco.com/?preset=${activePreset}`;
+    const studioUrl = getStudioDeepLinkUrl(false, false);
+    const topCode = (data.gateReasons && data.gateReasons[0]) ? data.gateReasons[0].code : 'camera_photo';
+    let gateHeadline = '🟠 NEEDS STUDIO CLEANUP — Camera Photo / Busy Background';
+    if (!data.isPhoto && !data.hasBusyBg) {
+      if (topCode === 'dirty_background') {
+        gateHeadline = '🟠 NEEDS STUDIO CLEANUP — Checkerboard / Shadowed Background';
+      } else if (topCode === 'blurry_pixels') {
+        gateHeadline = `🟠 NEEDS STUDIO CLEANUP — Low Pixel Resolution (${state.srcWidth} × ${state.srcHeight} px)`;
+      }
+    }
+    if (els.gateStatusHeadline) {
+      els.gateStatusHeadline.textContent = gateHeadline;
+    }
+
     const primaryPrefix = (data.gateReasons && data.gateReasons[0])
       ? data.gateReasons[0].prefixHtml
       : 'Camera photos &amp; soft fur shadows turn into flat blobs in basic tracers';
-
     if (els.gateMessageText) {
       els.gateMessageText.innerHTML =
         `${primaryPrefix} — requires manual cleaning. Use <a id="gateInlineStudioLink" href="${studioUrl}" class="gate-inline-studio-link">Pixel2Path Studio →</a> to automate image processing.`;
     }
 
-    // Step 3 switches to Gate View: Big Top Studio Button + Secondary Diagnostic PNG underneath
-    if (els.step3CompatibleView) els.step3CompatibleView.hidden = true;
-    if (els.step3GateView) els.step3GateView.hidden = false;
-    if (els.gatePrimaryStudioBtn) {
-      els.gatePrimaryStudioBtn.href = studioUrl;
-    }
+    setMobileStickySummary('caution', `Needs Studio Cleanup · ${wMm} × ${hMm} mm`);
     return;
   }
 
   // =========================================================================
-  // PATH A: BROWSER X-RAY COMPATIBLE (Clean Flat Emblem / Multi-Color Sticker)
+  // PATH A: BROWSER X-RAY COMPATIBLE (Clean Flat Emblem / Multi-Color Art)
   // =========================================================================
   if (els.compatibleCheckBody) els.compatibleCheckBody.hidden = false;
   if (els.gateDiagnosisBox) els.gateDiagnosisBox.hidden = true;
-  if (els.step3CompatibleView) els.step3CompatibleView.hidden = false;
-  if (els.step3GateView) els.step3GateView.hidden = true;
+  if (els.rawBwOverrideWrap) els.rawBwOverrideWrap.hidden = true;
   if (els.giantWallPresetBtn) els.giantWallPresetBtn.hidden = !allowWall;
 
   const safeW = Math.round(data.safeWidthMm);
   const safeIn = (data.safeWidthMm / MM_PER_INCH).toFixed(1);
-  const belowSafe = (widthMm < safeW - 0.5) && data.needsSnap;
+  const hasVisualDefects = Boolean((data.thinPixels || 0) > 0 || (data.tightGapPixels || 0) > 0);
+  const needsLarger = hasVisualDefects || ((widthMm < safeW - 0.5) && data.needsSnap);
 
-  // 1. Traffic-Light Size Bar & Live Pin
+  // 1. Traffic-Light Size Bar & Live Pin + In-Card Readiness Verdict
   let pinPct = 58;
   let statusHeadline = '';
   let statusColor = '#22C55E';
   let activeZone = 'sweet_spot';
 
-  const hasVisualDefects = Boolean((data.thinPixels || 0) > 0 || (data.tightGapPixels || 0) > 0);
-
-  if (exceedsBed) {
+  if (needsLarger) {
+    if (data.zone === 'too_small') {
+      const ratio = Math.max(0.08, Math.min(0.95, widthMm / Math.max(1, safeW * 0.78)));
+      pinPct = 4 + ratio * 20;
+      activeZone = 'too_small';
+      statusHeadline = `🔴 Too Small — delicate lines or grooves will fail below ${safeW} mm (${safeIn}").`;
+      statusColor = '#F43F5E';
+      setMobileStickySummary('fail', `Needs ${safeW} mm+ · Currently ${wMm} × ${hMm} mm`);
+    } else {
+      pinPct = 36;
+      activeZone = 'tight';
+      statusHeadline = (data.tightGapPixels || 0) > 0 && (data.thinPixels || 0) === 0
+        ? `🟡 Tight Gaps — bump up to ${safeW} mm (${safeIn}") so inner veins & grooves stay clean.`
+        : `🟡 Slightly Tight — bump up to ${safeW} mm (${safeIn}") so fine details stay crisp.`;
+      statusColor = '#FACC15';
+      setMobileStickySummary('caution', `Needs ${safeW} mm+ · Currently ${wMm} × ${hMm} mm`);
+    }
+  } else if (exceedsBed && !allowWall) {
     pinPct = 88;
     activeZone = 'wall_sign';
-    if (allowWall && tilePlan.active) {
-      statusHeadline = `🧱 Giant Multi-Tile Wall Sign (${tilePlan.cols} × ${tilePlan.rows} = ${tilePlan.total} interlocking bed tiles)`;
-      statusColor = '#22D3EE';
-    } else {
-      statusHeadline = `🟣 Larger Than ${bedMm} mm Machine Limit — reduce size to ${bedMm} mm or smaller for single-piece cutting.`;
-      statusColor = '#C084FC';
-    }
-  } else if (data.zone === 'too_small') {
-    const ratio = Math.max(0.08, Math.min(0.95, widthMm / Math.max(1, safeW * 0.78)));
-    pinPct = 4 + ratio * 20;
-    activeZone = 'too_small';
-    statusHeadline = `🔴 Too Small — delicate lines or grooves will fail below ${safeW} mm (${safeIn}").`;
-    statusColor = '#F43F5E';
-  } else if (hasVisualDefects || data.zone === 'tight' || widthMm < safeW - 0.5) {
-    pinPct = 36;
-    activeZone = 'tight';
-    statusHeadline = (data.tightGapPixels || 0) > 0 && (data.thinPixels || 0) === 0
-      ? `🟡 Tight Gaps — bump up to ${safeW} mm (${safeIn}") so inner veins & grooves stay clean.`
-      : `🟡 Slightly Tight — bump up to ${safeW} mm (${safeIn}") so fine details stay crisp.`;
-    statusColor = '#FACC15';
+    statusHeadline = `🟣 Larger Than ${bedMm} mm Machine Limit — reduce size to ${bedMm} mm or smaller for single-piece cutting.`;
+    statusColor = '#C084FC';
+    setMobileStickySummary('caution', `Over ${bedMm} mm Bed · ${wMm} × ${hMm} mm`);
+  } else if (exceedsBed && allowWall && tilePlan.active) {
+    pinPct = 88;
+    activeZone = 'wall_sign';
+    statusHeadline = `🧱 Giant Multi-Tile Wall Sign (${tilePlan.cols} × ${tilePlan.rows} = ${tilePlan.total} interlocking bed tiles)`;
+    statusColor = '#22D3EE';
+    setMobileStickySummary('safe', `SAFE · ${wMm} × ${hMm} mm (${tilePlan.total} Tiles)`);
   } else {
     const span = Math.max(20, bedMm - safeW);
     const prog = Math.max(0, Math.min(1, (widthMm - safeW) / span));
     pinPct = 53 + prog * 20;
     activeZone = 'sweet_spot';
-    statusHeadline = `🟢 Sweet Spot — sturdy walls & clean gaps at ${formatBothUnits(widthMm)}.`;
+    statusHeadline = `🟢 Sweet Spot — sturdy walls & clean gaps at ${formatBothUnits(widthMm)} (${tol.fullLabel}).`;
     statusColor = '#22C55E';
+    setMobileStickySummary('safe', `SAFE · ${wMm} × ${hMm} mm`);
   }
 
-  if (els.trafficPin) {
+  if (els.trafficPin && els.trafficPinLabel) {
     els.trafficPin.style.left = `${pinPct.toFixed(1)}%`;
-    els.trafficPinLabel.textContent = state.unit === 'in' ? `${(widthMm / MM_PER_INCH).toFixed(1)}"` : `${Math.round(widthMm)}mm`;
+    els.trafficPinLabel.textContent = state.unit === 'in' ? `${(widthMm / MM_PER_INCH).toFixed(1)}"` : `${wMm}mm`;
   }
   if (els.sizeVerdictText) {
     els.sizeVerdictText.textContent = statusHeadline;
@@ -1214,7 +1347,7 @@ function renderCockpitUI() {
     seg.classList.toggle('is-current', seg.getAttribute('data-zone-seg') === activeZone);
   });
 
-  // 2. Exact 3-State Safe-Minimum Pill (100% locked to zero-defect X-Ray!)
+  // 2. Exact 3-State Safe-Minimum Pill
   if (els.btnSnapSafe) {
     els.btnSnapSafe.hidden = false;
     const diffRaw = widthMm - safeW;
@@ -1233,33 +1366,14 @@ function renderCockpitUI() {
     }
   }
 
-  // 3. Compact "Compare All 5 Machines" Drawer
-  if (Array.isArray(data.machineStrip)) {
-    const passCount = data.machineStrip.filter((m) => m.crisp).length;
-    if (els.machineCompareSummary) {
-      els.machineCompareSummary.textContent = `🔍 Compare All 5 Machines (${passCount}/5 Ready) ▾`;
-    }
-    if (els.machineCompatStrip) {
-      els.machineCompatStrip.innerHTML = data.machineStrip.map((m) => {
-        const isSelected = m.id === state.machineId;
-        const statusTxt = m.crisp ? '✅ Crisp' : `⚠️ Needs ${m.safeMm}mm+`;
-        const cls = `compat-badge ${m.crisp ? 'is-crisp' : 'is-warn'} ${isSelected ? 'is-selected' : ''}`;
-        return `<button type="button" class="${cls}" data-switch-machine="${m.id}" title="Switch check to ${m.name}">
-          <span class="compat-name">${m.icon} ${m.name}</span>
-          <span class="compat-state">${statusTxt}</span>
-        </button>`;
-      }).join('');
-    }
-  }
-
-  // 4. Optional Medium-Low Resolution Info Pill (450-799 px) on flat logos
+  // 3. Optional Medium-Low Resolution Info Pill (450-799 px)
   if (els.uploadTrapsBox) {
     if (data.traps && data.traps.isMediumLowRes) {
       els.uploadTrapsBox.hidden = false;
       els.uploadTrapsBox.innerHTML = `
         <div class="info-pill info-pill-warn">
           <button type="button" class="info-pill-btn" aria-expanded="false">⚠️ Medium-Low Pixel Resolution (${state.srcWidth}×${state.srcHeight} px) ⓘ</button>
-          <div class="info-popover" role="tooltip">At ${state.srcWidth}×${state.srcHeight} px, fine edges may look slightly soft if scaled very large. Pixel2Path Studio smooths curves automatically.</div>
+          <div class="info-popover" role="tooltip">At ${state.srcWidth}×${state.srcHeight} px, fine edges may look slightly soft if scaled very large. <strong>Pixel2Path Studio</strong> smooths curves automatically.</div>
         </div>`;
     } else {
       els.uploadTrapsBox.hidden = true;
@@ -1267,7 +1381,7 @@ function renderCockpitUI() {
     }
   }
 
-  // 5. Card 2: Smart 2-Tone Material/Ink OR 3-4 Spool Preview (Shown when xrayCompatible === true!)
+  // 4. Card 2: Smart 2-Tone Material OR 3-4 Color Spool Preview
   if (els.spoolCard) {
     els.spoolCard.hidden = !hasSpoolPreview;
     if (hasSpoolPreview) {
@@ -1283,7 +1397,7 @@ function renderCockpitUI() {
     }
   }
 
-  // 6. Card 3: Progressive 3D Giant Wall-Sign Puzzle & LED Calculator
+  // 5. Card 3: Dedicated 3D Giant Wall-Sign & LED Calculator (Strictly 3D 0.4/0.2mm > Bed)
   if (els.wallSignCard) {
     const showWallCard = allowWall && tilePlan.active;
     els.wallSignCard.hidden = !showWallCard;
@@ -1294,26 +1408,6 @@ function renderCockpitUI() {
     }
   }
   drawPuzzleGridOverlay(tilePlan, true);
-
-  // 7. Step 3 Secondary Studio Button
-  updateSecondaryStudioPill(tilePlan, isMultiColorFlat, belowSafe);
-}
-
-function updateSecondaryStudioPill(tilePlan, isMultiColorFlat, belowSafe) {
-  if (!els.primaryStudioCta) return;
-  const activePreset = getActiveMachinePreset();
-  let preset = activePreset;
-
-  if (supportsMultiTileWall() && tilePlan.active) {
-    preset = 'magnet';
-  } else if (belowSafe) {
-    preset = activePreset;
-  } else if (isMultiColorFlat) {
-    preset = state.machineId === 'vinyl' ? 'vinyl' : (state.machineId === '3d' ? 'magnet' : activePreset);
-  }
-
-  els.primaryStudioCta.textContent = '🚀 Need Real 3D .STL/.3MF or .SVG/.DXF Cut Paths? Open in Pixel2Path Studio →';
-  els.primaryStudioCta.href = `https://app.ivolgaco.com/?preset=${preset}`;
 }
 
 function selectMachine(machineId) {
@@ -1335,7 +1429,6 @@ function selectMachine(machineId) {
 }
 
 function toggleSpoolSolo(idx) {
-  // Automatically switch Left Stage into clean Solid-Color Print Mockup!
   if (idx < 0 || idx >= state.swatches.length) {
     state.highlightedSpool = -1;
   } else {
@@ -1345,6 +1438,7 @@ function toggleSpoolSolo(idx) {
   syncViewModeChrome();
   renderLeftStageCanvas();
   renderSpoolPillsUI();
+  scrollColorCardIntoViewIfNeeded();
 }
 
 function applySpoolRecolor(idx, newHex) {
@@ -1364,11 +1458,11 @@ function applySpoolRecolor(idx, newHex) {
     state.downloadColorChoice = 'custom';
   }
 
-  // Automatically show clean Color Print Mockup so color change is 100% vivid and unmistakable!
   state.viewMode = 'mockup';
   syncViewModeChrome();
   renderLeftStageCanvas();
   renderSpoolPillsUI();
+  scrollColorCardIntoViewIfNeeded();
 }
 
 async function triggerResizedPngDownload() {
@@ -1419,7 +1513,7 @@ function triggerSummaryCardDownload() {
   } else if (tileInfo.active) {
     statusBadgeText = `3D Multi-Tile Wall Sign (${tileInfo.cols}×${tileInfo.rows} Tiles)`;
     statusColor = '#22D3EE';
-  } else if (widthMm < data.safeWidthMm - 0.5 && data.needsSnap) {
+  } else if ((data.thinPixels || 0) > 0 || (data.tightGapPixels || 0) > 0 || (widthMm < data.safeWidthMm - 0.5 && data.needsSnap)) {
     statusBadgeText = `Needs ${Math.round(data.safeWidthMm)}mm+ for Fine Lines`;
     statusColor = '#FACC15';
   }
@@ -1429,7 +1523,7 @@ function triggerSummaryCardDownload() {
     xrayCanvas: els.xrayCanvas,
     xrayCompatible,
     imageLabel: state.imageLabel,
-    machineLabel: MACHINE_META[state.machineId].label,
+    machineLabel: getActiveToleranceSpec().fullLabel,
     widthMm,
     heightMm,
     safeWidthMm: data.safeWidthMm,
@@ -1441,7 +1535,7 @@ function triggerSummaryCardDownload() {
 }
 
 function bindEvents() {
-  // Step 1: 5 Hardware Buttons
+  // Step 1: 5 Machine Selector Cards
   document.querySelectorAll('[data-machine]').forEach((btn) => {
     btn.addEventListener('click', () => selectMachine(btn.getAttribute('data-machine')));
   });
@@ -1473,10 +1567,11 @@ function bindEvents() {
     });
   });
 
-  // 3 Starter Sample Pills: 🌿 Crisp Holly Emblem | ☕ 4-Color Cocoa Sticker | 🐕 Camera Pet Photo
+  // 3 Starter Sample Pills (Before & After Upload)
   document.querySelectorAll('[data-starter-pill]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const which = btn.getAttribute('data-starter-pill');
+      document.body.setAttribute('data-busy', '1');
       try {
         if (which === 'holly' || which === 'emblem') {
           const demo = await loadHollyEmblemImage();
@@ -1489,6 +1584,7 @@ function bindEvents() {
           await ingestImageElement(demo.img, demo.label, demo.demoId, demo.defaultWidthMm);
         }
       } catch (_) {
+        document.body.setAttribute('data-busy', '0');
         showToast('Could not load starter sample. Please try again.');
       }
     });
@@ -1503,11 +1599,11 @@ function bindEvents() {
   }
   if (els.btnCard2CanvasToggle) {
     els.btnCard2CanvasToggle.addEventListener('click', () => {
-      setViewMode(state.viewMode === 'mockup' ? 'xray' : 'mockup', false);
+      setViewMode(state.viewMode === 'mockup' ? 'xray' : 'mockup', true);
     });
   }
 
-  // Curious Advanced User Override: "Show raw B&W threshold anyway"
+  // Raw B&W Threshold Override inside Advanced Settings
   if (els.rawBwToggle) {
     els.rawBwToggle.addEventListener('change', () => {
       state.showRawBwOverride = Boolean(els.rawBwToggle.checked);
@@ -1534,7 +1630,7 @@ function bindEvents() {
       }
     });
   }
-  if (els.btnResetImage) {
+  if (els.btnResetImage && els.fileInput) {
     els.btnResetImage.addEventListener('click', () => els.fileInput.click());
   }
 
@@ -1542,13 +1638,18 @@ function bindEvents() {
   window.addEventListener('dragover', (e) => {
     e.preventDefault();
     if (els.dropzoneCard) els.dropzoneCard.classList.add('is-dragover');
+    if (els.leftPreviewCol) els.leftPreviewCol.classList.add('is-dragover');
   });
   window.addEventListener('dragleave', (e) => {
-    if (!e.relatedTarget && els.dropzoneCard) els.dropzoneCard.classList.remove('is-dragover');
+    if (!e.relatedTarget) {
+      if (els.dropzoneCard) els.dropzoneCard.classList.remove('is-dragover');
+      if (els.leftPreviewCol) els.leftPreviewCol.classList.remove('is-dragover');
+    }
   });
   window.addEventListener('drop', (e) => {
     e.preventDefault();
     if (els.dropzoneCard) els.dropzoneCard.classList.remove('is-dragover');
+    if (els.leftPreviewCol) els.leftPreviewCol.classList.remove('is-dragover');
     const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (f) handleFileObject(f);
   });
@@ -1566,27 +1667,75 @@ function bindEvents() {
     }
   });
 
-  // Wipe Stage Dragging
+  // Wipe Stage Dragging: Pointer Events + touch-action:none on 46x46px handle
   if (els.wipeViewport && els.wipeKnob) {
     let draggingWipe = false;
+    let activePointerId = null;
+
     const updateFromClientX = (clientX) => {
       if (els.wipeDivider && els.wipeDivider.hidden) return;
       const rect = els.wipeViewport.getBoundingClientRect();
       if (!rect.width) return;
       setWipePercent(((clientX - rect.left) / rect.width) * 100);
     };
-    els.wipeViewport.addEventListener('pointerdown', (e) => {
+
+    els.wipeKnob.addEventListener('pointerdown', (e) => {
       if (els.wipeDivider && els.wipeDivider.hidden) return;
+      e.preventDefault();
+      e.stopPropagation();
       draggingWipe = true;
-      els.wipeViewport.setPointerCapture(e.pointerId);
+      activePointerId = e.pointerId;
+      try { els.wipeKnob.setPointerCapture(e.pointerId); } catch (_) {}
       updateFromClientX(e.clientX);
     });
-    els.wipeViewport.addEventListener('pointermove', (e) => {
-      if (draggingWipe) updateFromClientX(e.clientX);
+
+    els.wipeKnob.addEventListener('pointermove', (e) => {
+      if (!draggingWipe || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+      e.preventDefault();
+      updateFromClientX(e.clientX);
     });
-    const stopDrag = () => { draggingWipe = false; };
-    els.wipeViewport.addEventListener('pointerup', stopDrag);
-    els.wipeViewport.addEventListener('pointercancel', stopDrag);
+
+    const stopKnobDrag = (e) => {
+      if (activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+      draggingWipe = false;
+      activePointerId = null;
+    };
+    els.wipeKnob.addEventListener('pointerup', stopKnobDrag);
+    els.wipeKnob.addEventListener('pointercancel', stopKnobDrag);
+
+    els.wipeKnob.addEventListener('touchstart', (e) => {
+      if (els.wipeDivider && els.wipeDivider.hidden) return;
+      if (e.touches && e.touches[0]) {
+        e.preventDefault();
+        draggingWipe = true;
+        updateFromClientX(e.touches[0].clientX);
+      }
+    }, { passive: false });
+
+    els.wipeKnob.addEventListener('touchmove', (e) => {
+      if (!draggingWipe || !e.touches || !e.touches[0]) return;
+      e.preventDefault();
+      updateFromClientX(e.touches[0].clientX);
+    }, { passive: false });
+
+    els.wipeKnob.addEventListener('touchend', () => { draggingWipe = false; });
+
+    els.wipeViewport.addEventListener('pointerdown', (e) => {
+      if (e.target === els.wipeKnob || els.wipeKnob.contains(e.target)) return;
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      if (els.wipeDivider && els.wipeDivider.hidden) return;
+      draggingWipe = true;
+      activePointerId = e.pointerId;
+      try { els.wipeViewport.setPointerCapture(e.pointerId); } catch (_) {}
+      updateFromClientX(e.clientX);
+    });
+
+    els.wipeViewport.addEventListener('pointermove', (e) => {
+      if (!draggingWipe || e.pointerType !== 'mouse') return;
+      updateFromClientX(e.clientX);
+    });
+    els.wipeViewport.addEventListener('pointerup', stopKnobDrag);
+    els.wipeViewport.addEventListener('pointercancel', stopKnobDrag);
 
     els.wipeKnob.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') { e.preventDefault(); setWipePercent(state.wipePct - 5); }
@@ -1617,7 +1766,8 @@ function bindEvents() {
       state.widthMm = Math.max(MIN_MM, Math.min(getInputMaxMm(), mm));
       if (els.heightInput) els.heightInput.value = String(formatUnitVal(state.widthMm * state.aspectRatio));
       if (els.sizeSlider) els.sizeSlider.value = String(mmToSliderPos(state.widthMm));
-      updateStep3SizeCopy();
+      updateStep3SizeAndStudioLinks();
+      updateXRayThresholdCaption();
       scheduleSizeEvaluation();
     });
     els.widthInput.addEventListener('change', () => syncDimensionInputsFromMm());
@@ -1632,7 +1782,8 @@ function bindEvents() {
       state.widthMm = Math.max(MIN_MM, Math.min(getInputMaxMm(), wMm));
       if (els.widthInput) els.widthInput.value = String(formatUnitVal(state.widthMm));
       if (els.sizeSlider) els.sizeSlider.value = String(mmToSliderPos(state.widthMm));
-      updateStep3SizeCopy();
+      updateStep3SizeAndStudioLinks();
+      updateXRayThresholdCaption();
       scheduleSizeEvaluation();
     });
     els.heightInput.addEventListener('change', () => syncDimensionInputsFromMm());
@@ -1662,7 +1813,7 @@ function bindEvents() {
     });
   });
 
-  // Safe Minimum Pill
+  // Safe Minimum Snap Pill
   if (els.btnSnapSafe) {
     els.btnSnapSafe.addEventListener('click', () => {
       if (state.latestAnalysis && state.latestAnalysis.safeWidthMm) {
@@ -1673,7 +1824,7 @@ function bindEvents() {
     });
   }
 
-  // Machine Compare Strip
+  // Machine Compare Strip inside Advanced Settings
   if (els.machineCompatStrip) {
     els.machineCompatStrip.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-switch-machine]');
@@ -1681,7 +1832,7 @@ function bindEvents() {
     });
   }
 
-  // Interactive 2-Tone & Multi-Color Spool Pills -> Switch to Color Print Mockup + Solo / Recolor / Copy #HEX
+  // Interactive 2-Tone & Multi-Color Swatch Pills -> Color Mockup + Solo / Recolor / Copy #HEX
   if (els.spoolSwatchesGrid) {
     els.spoolSwatchesGrid.addEventListener('click', async (e) => {
       const copyBtn = e.target.closest('[data-copy-hex]');
@@ -1699,7 +1850,7 @@ function bindEvents() {
 
       if (e.target.closest('.spool-color-dot')) {
         e.stopPropagation();
-        setViewMode('mockup');
+        setViewMode('mockup', true);
         return;
       }
 
@@ -1750,7 +1901,7 @@ function bindEvents() {
     });
   }
 
-  // Hiding Info Pills (ⓘ Popovers)
+  // Info Pills (ⓘ Popovers)
   document.addEventListener('mouseover', (e) => {
     const pill = e.target.closest('.info-pill');
     if (pill) clampInfoPopover(pill);
@@ -1778,7 +1929,7 @@ function bindEvents() {
     if (e.key === 'Escape') closeAllInfoPopovers();
   });
 
-  // Optional Contrast & Invert Controls
+  // Advanced Settings: Contrast, Polarity & Manual Threshold
   if (els.invertToggle) {
     els.invertToggle.addEventListener('change', () => {
       state.invert = Boolean(els.invertToggle.checked);
@@ -1807,7 +1958,7 @@ function bindEvents() {
     });
   }
 
-  // Step 3 PNG Download Buttons + Custom Color Selector + Optional X-Ray Summary Card
+  // Step 3 PNG Download Buttons + Custom Color Selector + X-Ray Summary Card
   document.querySelectorAll('[data-dl-colors]').forEach((chip) => {
     chip.addEventListener('click', () => {
       state.downloadColorChoice = chip.getAttribute('data-dl-colors') === 'original' ? 'original' : 'custom';
@@ -1818,37 +1969,41 @@ function bindEvents() {
   if (els.btnSaveCheckCard) {
     els.btnSaveCheckCard.addEventListener('click', triggerResizedPngDownload);
   }
-  if (els.btnSaveGateDiagnostic) {
-    els.btnSaveGateDiagnostic.addEventListener('click', triggerResizedPngDownload);
-  }
   if (els.btnSaveSummaryCard) {
     els.btnSaveSummaryCard.addEventListener('click', triggerSummaryCardDownload);
+  }
+
+  // Mobile Sticky Bottom Bar Jump to Step 3
+  if (els.mobileJumpStep3Btn && els.step3Card) {
+    els.mobileJumpStep3Btn.addEventListener('click', () => {
+      els.step3Card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   [
     'printerHelperBar', 'printerBedGroup', 'uploadStage', 'dropzoneCard', 'fileInput',
-    'cockpitWrap', 'cockpitGrid', 'origCanvas', 'xrayCanvas', 'puzzleOverlayCanvas',
-    'wipeViewport', 'wipeDivider', 'wipeKnob', 'xrayLegend',
+    'cockpitWrap', 'cockpitGrid', 'leftPreviewCol', 'origCanvas', 'xrayCanvas', 'puzzleOverlayCanvas',
+    'wipeViewport', 'wipeDivider', 'wipeKnob', 'xrayThresholdCaption', 'xrayLegend',
     'stageTagLeft', 'stageTagRight', 'gateStageBadge',
     'viewToggleBar', 'btnViewXray', 'btnViewMockup',
     'btnResetImage', 'activeFileBadge',
     'unitMmBtn', 'unitInBtn', 'widthInput', 'heightInput', 'sizeSlider',
     'sliderTickMid', 'sliderTickBed', 'sliderTickEnd', 'giantWallPresetBtn', 'fourthZoneSeg',
     'compatibleCheckBody', 'trafficPin', 'trafficPinLabel', 'sizeVerdictText', 'btnSnapSafe',
-    'machineCompareDrawer', 'machineCompareSummary', 'machineCompatStrip',
+    'gateDiagnosisBox', 'gateStatusHeadline', 'gateMessageText',
+    'advancedSettingsDrawer', 'advancedSettingsSummary', 'machineCompatStrip',
     'uploadTrapsBox', 'invertToggle', 'contrastSlider', 'contrastValLabel', 'btnResetContrast',
-    'gateDiagnosisBox', 'gateMessageText',
-    'rawBwOverrideDetails', 'rawBwToggle',
+    'rawBwOverrideWrap', 'rawBwToggle',
     'colorPreviewCard', 'spoolCardHeading', 'spoolHelperHint', 'spoolSwatchesGrid',
     'btnCard2CanvasToggle', 'mockupActiveBadge',
     'btnResetColors', 'btnShowAllColors', 'bedFitBadge',
     'card2InfoRow', 'colorBlobPillWrap',
     'wallSignCard', 'diyTilesVal', 'diyClipsVal', 'diyLedVal',
-    'step3CompatibleView', 'step3GateView', 'gatePrimaryStudioBtn', 'btnSaveGateDiagnostic',
-    'downloadColorChoiceRow', 'chipDlOriginal', 'chipDlCustom',
-    'primaryStudioCta', 'btnSaveCheckCard', 'btnSaveSummaryCard', 'step3SizeSpan', 'toast'
+    'step3Card', 'downloadColorChoiceRow', 'chipDlOriginal', 'chipDlCustom',
+    'primaryStudioCta', 'btnSaveCheckCard', 'btnSaveSummaryCard', 'step3SizeSpan',
+    'mobileStickyBar', 'mobileStickyDot', 'mobileStickyStatus', 'mobileJumpStep3Btn', 'toast'
   ].forEach((id) => {
     els[id] = $(id);
   });
