@@ -371,7 +371,7 @@ export async function onRequestGet(context) {
         SUPABASE_KEY: hasSupabaseKey
       },
       how_to_fix_if_false: hasGeminiKey
-        ? "All set! Open https://ivolgaco.com/troubleshooter.html to run live photo diagnostics."
+        ? "All set! Open https://ivolgaco.com/troubleshooter to run live photo diagnostics."
         : "Upload package.json, wrangler.jsonc, troubleshooter.html, and functions/api/chat.js to GitHub, and make sure GEMINI_API_KEY is saved under Cloudflare Settings → Builds → Variables and secrets."
     },
     200,
