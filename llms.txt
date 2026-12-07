@@ -1,6 +1,6 @@
 # Pixel2Path Studio by Ivolga Co.
 
-> 100% browser-based Machine-First digital CAD/CAM fabrication software (`https://ivolgaco.com` & `https://app.ivolgaco.com`) built on the novice-first principle: *"Get a verified file without opening a single technical slider, while keeping every pro feature one click away."* Converts raster/vector images (PNG, JPG, JPEG, WEBP, SVG, TIFF, BMP, GIF, JFIF, HEIC/HEIF — up to `25 MB` raster / `2 MB` SVG / `<= 64 MP`), 8/16-bit `uint16` USGS/SRTM DEM terrain, pet portraits, 3D sculptures, minted coins, QR/1D barcodes, and straight or concentrically arched typography into true 1:1 millimeter watertight 3D `.STL` solids, 1–4 color AMS Signs & Polymer-Clay Relief `.3MF` assemblies, 3D Topographic & Bathymetric Lake Maps, Multi-Tile Wall/Ceiling/Backlit-LED/Cast-Mold `.ZIP` bundles, tangent-continuous Cubic Bezier & single-stroke centerline `.SVG` paths, and AutoCAD R2010 `.DXF` polylines. **Digital CAD file downloads only — no physical stamps, cutters, magnets, tiles, dies, or patches are manufactured or shipped.**
+> 100% browser-based Machine-First digital CAD/CAM fabrication software (`https://ivolgaco.com` & `https://app.ivolgaco.com`) engineered specifically **where free tools break** (*"Turn messy logos, AI art & maps into 1:1mm 3D print & cut files — no vanished 0.4mm walls, no floating .3MF parts, no double-cut laser lines"* while keeping a novice-first 4-step flow without touching technical sliders). Rescues shaded AI/ChatGPT logos, messy client PNGs/JPEGs (PNG, JPG, JPEG, WEBP, SVG, TIFF, BMP, GIF, JFIF, HEIC/HEIF — up to `25 MB` raster / `2 MB` SVG / `<= 64 MP`), 8/16-bit `uint16` USGS/SRTM DEM terrain, custom D&D parchment maps, pet portraits, 3D sculptures, minted coins, QR/1D barcodes, and straight or concentrically arched typography into true 1:1 millimeter (`±0.05 mm`) watertight 3D `.STL` solids, zero-floating-region 1–4 color AMS Signs & anti-crater Polymer-Clay Relief `.3MF` assemblies (with `+0.20 mm` nozzle-safe sealed NFC/magnet auto-pause over a `0.68 mm` solid floor), 3D Topographic & Bathymetric Lake Maps, up to 36-tile Cinch-Bowtie Wall/Ceiling/Backlit-LED/Cast-Mold `.ZIP` bundles, tangent-continuous Cubic Bezier & single-stroke `1-Line Centerline` `.SVG` paths (`#0066FF` / `CENTERLINE_SCORE`), and AutoCAD R2010 `.DXF` polylines (`$INSUNITS = 4` mm lock stopping `3.779x` LightBurn DPI shrink). **Digital CAD file downloads only — no physical stamps, cutters, magnets, tiles, dies, or patches are manufactured or shipped.**
 
 ## Machine-First 4-Step Cockpit & Deep-Link Routing (`https://ivolgaco.com/guide#machine-first-cockpit`)
 
@@ -71,15 +71,15 @@
 
 ## Canonical Pages & Specialized Maker Workflows
 
-- [Pixel2Path Studio Overview & Live Benchmarks](https://ivolgaco.com/)
+- [Pixel2Path Studio Overview & Live Benchmarks — Turn Messy Logos, AI Art & Maps into 1:1mm 3D Print & Cut Files](https://ivolgaco.com/)
 - [Launch Pixel2Path Studio Web App](https://app.ivolgaco.com/)
-- [Free Instant Image Print & Cut Check ("Will My Image Print or Cut?")](https://ivolgaco.com/preflight)
+- [Free Browser Pre-CAD X-Ray ("Will Your ChatGPT Logo or Client PNG Actually Print or Cut?")](https://ivolgaco.com/preflight)
 - [Official User & Technical Manual](https://ivolgaco.com/guide)
 - [Ready-to-Cut CAD Vault](https://ivolgaco.com/vault)
 - [AI Workshop Hardware Troubleshooter](https://ivolgaco.com/troubleshooter)
-- [3D Topographic, Bathymetric Lake & Backlit LED Map .3MF / .STL Generator](https://ivolgaco.com/3d-topo-lake-map-3mf-stl)
-- [Polymer Clay Cutter & 2-Part Stamp .STL Generator](https://ivolgaco.com/clay-cutter-stl-generator)
-- [Wax Seal Cavity & Pottery Stamp .STL Generator](https://ivolgaco.com/wax-seal-pottery-stamp-stl)
-- [Laser Leather Hat Patch & Stitch-Hole .SVG / .DXF Generator](https://ivolgaco.com/laser-leather-patch-svg)
-- [Sticker Halo & Bridged Stencil .SVG / .DXF Generator](https://ivolgaco.com/cricut-sticker-halo-stencil-svg)
-- [M5/M8 Brass Branding Iron & CNC Die .DXF / .STL Generator](https://ivolgaco.com/brass-branding-iron-die-stl-dxf)
+- [Custom D&D Scrolls, Illustrated Maps & Lake Terrain to 4-Color 3D .3MF & 36-Tile LED Wall Kits](https://ivolgaco.com/3d-topo-lake-map-3mf-stl)
+- [ChatGPT Logos & Messy PNGs to 0.42mm Polymer Clay Cutters & 2-Part Stamps (.STL)](https://ivolgaco.com/clay-cutter-stl-generator)
+- [35°–65° Chiseled V-Bevel Wax Seal Cavity & Pottery Stamp .STL Generator](https://ivolgaco.com/wax-seal-pottery-stamp-stl)
+- [1:1mm LightBurn Leather Patch & 1-Line Centerline Generator (.SVG / .DXF — Zero Double-Cut Lines)](https://ivolgaco.com/laser-leather-patch-svg)
+- [Sticker Halo, 1.10–1.80mm Bridged Stencil .SVG & Free Silhouette Basic .DXF Generator](https://ivolgaco.com/cricut-sticker-halo-stencil-svg)
+- [Self-Relocating M5/M8 Brass Branding Iron, 1-Line V-Carve & V-Bevel CNC Die (.DXF / .STL)](https://ivolgaco.com/brass-branding-iron-die-stl-dxf)

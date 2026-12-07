@@ -15,7 +15,7 @@
 
  <!-- High-Intent Digital CAD Title & Meta Description -->
  <title>Laser Leather Hat Patch .SVG &amp; Stitch-Hole .DXF Generator | Pixel2Path Studio</title>
- <meta name="description" content="Browser-based digital CAD generator for 1:1mm laser leather hat patches (.SVG / .DXF) with 1.1mm stitch holes, 0.0882mm LightBurn Cubic Bezier paths, and 1.2mm steel-rule clicker dies. Free 25mm proof." />
+ <meta name="description" content="1:1mm LightBurn leather patch (1.1mm stitch holes, C00/C02 layers) &amp; single-stroke 1-Line Centerline Score (.SVG / CENTERLINE_SCORE .DXF, $INSUNITS = 4 mm) — zero double-cut lines or 3.779x DPI shrink." />
  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
  <link rel="canonical" href="https://ivolgaco.com/laser-leather-patch-svg" />
  <meta name="author" content="Ivolga Co." />
@@ -31,13 +31,13 @@
  <meta property="og:site_name" content="Pixel2Path Studio — Ivolga Co." />
  <meta property="og:url" content="https://ivolgaco.com/laser-leather-patch-svg" />
  <meta property="og:title" content="Laser Leather Hat Patch .SVG &amp; Stitch-Hole .DXF Generator | Pixel2Path Studio" />
- <meta property="og:description" content="100% digital CAD software: convert logos, photos &amp; arched text into 1:1mm LightBurn Cubic Bezier .SVG and AutoCAD R2010 .DXF leather patch vectors with 1.1mm stitch holes and 50mm scale verification." />
+ <meta property="og:description" content="Automated 1.1mm stitch-hole leather patches (C00/C02 LightBurn layers) + single-stroke 1-Line Centerline Score (#0066FF / CENTERLINE_SCORE unclosed LWPOLYLINE) with $INSUNITS = 4 mm scale lock." />
  <meta property="og:image" content="https://ivolgaco.com/proof-processed.jpg" />
 
  <!-- Twitter / X Card -->
  <meta name="twitter:card" content="summary_large_image" />
  <meta name="twitter:title" content="Laser Leather Hat Patch .SVG &amp; Stitch-Hole .DXF Generator | Pixel2Path Studio" />
- <meta name="twitter:description" content="Instant 1:1mm .SVG &amp; R2010 .DXF exports with #FF0000 evenodd Bezier engraving paths, 1.1mm STITCH_HOLES, 17 patch silhouettes, and #00A859 50x50mm calibration boxes." />
+ <meta name="twitter:description" content="Stop double-burned laser outlines &amp; 3.779x LightBurn DPI shrink: 1:1mm stitch-hole leather patches + 1-Line Centerline Score (.SVG / R2010 .DXF with $INSUNITS = 4)." />
  <meta name="twitter:image" content="https://ivolgaco.com/proof-processed.jpg" />
 
  <!-- Structured Data: Organization + BreadcrumbList + SoftwareApplication + VideoObject + FAQPage -->
@@ -91,7 +91,7 @@
  "operatingSystem": "Web Browser (Windows, macOS, iOS, Android)",
  "url": "https://app.ivolgaco.com/?preset=laser",
  "publisher": { "@id": "https://ivolgaco.com/#organization" },
- "description": "100% browser-based digital CAD software that converts PNG, JPG, WEBP, SVG, HEIC logos, photos, and concentrically arched text into 1:1 millimeter (±0.05mm) LightBurn/Glowforge Cubic Bezier .SVG compound paths, optional 1-Line Centerline Score (#0066FF / CENTERLINE_SCORE), and AutoCAD R2010 .DXF polylines across 26 machine presets, including 1.1mm perimeter stitch holes, 17 boutique patch silhouettes, mirrored rubber stamp cutlines, steel-rule clicker die layers, and a 50x50mm calibration reference box. Digital CAD downloads only; no physical goods shipped.",
+ "description": "100% browser-based digital CAD software that converts client logos, messy PNGs, and concentrically arched text into 1:1 millimeter (±0.05mm) LightBurn/Glowforge Cubic Bezier .SVG compound paths (C00/C02 layers with automated 1.1mm perimeter stitch holes) and single-stroke 1-Line Centerline Score / V-Carve paths (#0066FF .SVG / unclosed LWPOLYLINE on CENTERLINE_SCORE in AutoCAD R2010 .DXF with $INSUNITS = 4 mm lock)—eliminating double-burned strokes and 3.779x DPI import shrink across 17 patch silhouettes, steel-rule clicker dies, and a 50x50mm calibration square. Digital CAD downloads only; no physical goods shipped.",
  "featureList": [
  "Stitch-Hole Leather Hat Patch preset: #FF0000 0.0882mm Cubic Bezier fill-rule=\"evenodd\" artwork path + #0055FF 1.1mm stitch holes at 3.8mm pitch + #000000 outer cut border",
  "Optional 1-Line Centerline Score / V-Carve (#0066FF SVG / CENTERLINE_SCORE DXF) for fast single-stroke laser scoring of thin monograms",
@@ -175,6 +175,14 @@
  "acceptedAnswer": {
  "@type": "Answer",
  "text": "Laser Engraver Stitch-Hole Leather Hat Patch mode generates 1.1mm diameter stitch holes spaced at 3.8mm pitch calibrated for 0.10mm laser kerf alongside your interior engraving vectors. Clicker Die Leather Patch mode generates 1.2mm tube-punch circles on STITCH_HOLES paired with bend-safe 2pt (0.71mm) blade geometry on STEEL_RULE_CUT (and locks artwork dilation to 0.0mm when a Step 2B frame is active so die boards never receive duplicate cut lines)."
+ }
+ },
+ {
+ "@type": "Question",
+ "name": "How do 1-Line Centerline Score and $INSUNITS = 4 stop double-burned lines and 3.779x LightBurn DPI shrink?",
+ "acceptedAnswer": {
+ "@type": "Answer",
+ "text": "Free outline tracers draw a closed loop around both sides of every thin stroke—causing your laser or V-bit to pass twice and char delicate monograms—and omit physical unit headers so 96-DPI vs. 25.4-mm imports shrink or bloat by 3.779x in LightBurn. Enabling 1-Line Centerline Score / V-Carve extracts a true medial-axis single-pass skeleton (#0066FF open <path id=\"CENTERLINE_SCORE\"> in 1:1mm .SVG and unclosed single-stroke LWPOLYLINE on CENTERLINE_SCORE in AutoCAD R2010 .DXF) paired with explicit millimeter viewBox dimensions, $INSUNITS = 4 mm headers, and an optional 50.00 x 50.00 mm calibration square."
  }
  }
  ]
@@ -505,9 +513,9 @@
  <div class="hero-grid">
  <div>
  <span class="badge-pill">MACHINE-FIRST LASER &amp; CLICKER PRESET · 1:1 MM .SVG &amp; .DXF</span>
- <h1>Laser Leather Hat Patch <span>.SVG &amp; Stitch-Hole .DXF Generator</span></h1>
+ <h1>1:1mm LightBurn Leather Patch &amp; <span>1-Line Centerline Generator (.SVG / .DXF — Zero Double-Cut Lines)</span></h1>
  <p class="lead">
- Turn client logos, photos, or concentrically arched typography into true 1:1 millimeter (<strong>±0.05 mm</strong>) LightBurn-ready Cubic Bezier <code>.SVG</code> compound paths, <strong>1-Line Centerline Score</strong> strokes, and AutoCAD R2010 <code>.DXF</code> layers — complete with <strong><code>1.1 mm</code> perimeter stitch holes</strong>, <strong>17 boutique patch silhouettes</strong>, steel-rule clicker die rules, and a <strong><code>#00A859</code> 50×50 mm scale check</strong>.
+ Export 1:1 mm (<strong>±0.05 mm</strong>) automated <strong><code>1.1 mm</code> leather stitch-hole patches</strong> (pre-split for LightBurn <code>C00</code>/<code>C02</code> layers) and single-stroke <strong><code>✏️ 1-Line Centerline Score / V-Carve</code></strong> (<code>#0066FF</code> <code>.SVG</code> / unclosed <code>LWPOLYLINE</code> on <code>CENTERLINE_SCORE</code> <code>.DXF</code>) — locked with AutoCAD R2010 <strong><code>$INSUNITS = 4</code> millimeter units</strong> to stop double-burned outline strokes and <code>3.779×</code> LightBurn DPI shrink.
  </p>
  <div class="cta-row">
  <a href="https://app.ivolgaco.com/?preset=laser" class="btn-primary">📤 Try Your Image Free →</a>
@@ -688,6 +696,12 @@
  <summary>What is the difference between Laser Stitch-Hole Patches and Clicker Die Stitch Punches?</summary>
  <div class="faq-body">
  <strong>Laser Engraver Stitch-Hole Leather Hat Patch</strong> mode generates <code>1.1 mm</code> diameter stitch holes spaced at <code>3.8 mm</code> pitch calibrated for <code>0.10 mm</code> laser kerf alongside your interior engraving vectors. <strong>Clicker Die Leather Patch</strong> mode generates <code>1.2 mm</code> tube-punch circles on <code>STITCH_HOLES</code> paired with bend-safe <code>2 pt (0.71 mm)</code> blade geometry on <code>STEEL_RULE_CUT</code> (and locks artwork dilation to <code>0.0 mm</code> when a Step 2B frame is active so die boards never receive duplicate cut lines).
+ </div>
+ </details>
+ <details class="faq-item">
+ <summary>How do 1-Line Centerline Score and $INSUNITS = 4 stop double-burned lines and 3.779x LightBurn DPI shrink?</summary>
+ <div class="faq-body">
+ Free outline tracers draw a closed loop around both sides of every thin stroke—causing your laser or V-bit to pass twice and char delicate monograms—and omit physical unit headers so 96-DPI vs. 25.4-mm imports shrink or bloat by <code>3.779×</code> in LightBurn. Enabling <strong>✏️ 1-Line Centerline Score / V-Carve</strong> extracts a true medial-axis single-pass skeleton (<code>#0066FF</code> open <code>&lt;path id="CENTERLINE_SCORE"&gt;</code> in <code>1:1 mm</code> <code>.SVG</code> and unclosed single-stroke <code>LWPOLYLINE</code> on <code>CENTERLINE_SCORE</code> in AutoCAD R2010 <code>.DXF</code>) paired with explicit millimeter <code>viewBox</code> dimensions, <code>$INSUNITS = 4</code> mm headers, and an optional <code>50.00 × 50.00 mm</code> calibration square.
  </div>
  </details>
  </div>
