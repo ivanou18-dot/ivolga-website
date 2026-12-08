@@ -1223,7 +1223,7 @@
             </button>
           </div>
           <div id="passStatusMsg" class="pass-status-msg">
-            Explore the solved workshop cases below free, or enter your <code>TPS-XXXX-XXXX</code> key to diagnose your own photos (never deducts Studio CAD Vision credits or signs out <strong>app.ivolgaco.com</strong>).
+            Explore the solved workshop cases below free, or enter your <code>TPS-XXXX-XXXX</code> key to diagnose your own photos (never deducts Studio Advanced Vision (AV) credits or signs out <strong>app.ivolgaco.com</strong>).
           </div>
         </div>
 
@@ -1572,10 +1572,10 @@
         symptom: "“How do I confirm my printer will pause for a sealed NFC tag or magnet without hitting the nozzle—and what if Multi-Tile Cinch-Bowties feel tight?”",
         cause: "Sealed hardware vaults rely on native .3MF pause G-code before bridging the ceiling, while 1.5° Z-wedge bowties can bind if your first layer squishes into an elephant's foot.",
         steps: [
-          "<strong>Open the Project .3MF (Not Just .STL) for Auto-Pause:</strong> In Bambu Studio, OrcaSlicer, Creality Print, or PrusaSlicer, click <em>Slice Plate</em> and verify the pause marker appears at <code>Layer 14 (Z = 2.28 mm)</code> on Signs or <code>Layer 18 (Z = 2.24 mm)</code> on Reliefs &amp; Maps (<code>M400 U1</code> / <code>M601</code>; <a href='https://ivolgaco.com/guide#nfc-magnet-autopause'>vault guide</a>).",
+          "<strong>Open the Project .3MF (Not Just .STL) for Auto-Pause:</strong> In Bambu Studio, OrcaSlicer, Creality Print, or PrusaSlicer, click <em>Slice Plate</em> and verify the pause marker appears at <code>Layer 14 (Z = 2.28 mm)</code> on Signs or <code>Layer 18 (Z = 2.24 mm)</code> on 3D Maps (<code>M400 U1</code> / <code>M601</code>; <a href='https://ivolgaco.com/guide#nfc-magnet-autopause'>vault guide</a>).",
           "<strong>Seat NFC / Magnet Below the Rim:</strong> Confirm your NTAG215 tag or magnet sits completely flat inside the <code>+0.20 mm</code> headroom pocket before pressing Resume so the nozzle bridges cleanly.",
           "<strong>Enable 0.15 mm Elephant-Foot Compensation on Bowties:</strong> Blind <code>1.5°</code> Z-wedge Cinch-Bowties pull tiles to a <code>0.00 mm</code> seam—printing <code>connectors_and_wall_pucks.3mf</code> with <code>Arachne</code> + <code>0.15 mm</code> Elephant Foot Compensation ensures smooth thumb-press locking (<a href='https://ivolgaco.com/guide#multi-tile-wall-led'>wall kit guide</a>).",
-          "<strong>4-Color Polymer-Clay Floating Warning Check:</strong> Pixel2Path bridges multi-island clay baseplates automatically for <code>0</code> floating regions—keep parts grouped in their <code>Z = 0</code> assembly instead of splitting to ungrounded objects."
+          "<strong>4-Color Polymer-Clay Floating Warning Check:</strong> Pixel2Path bridges multi-island 3D plaque baseplates automatically via <code>≥12.0 mm</code> filleted gusset collars for <code>0</code> floating regions—keep parts grouped in their <code>Z = 0</code> assembly instead of splitting to ungrounded objects."
         ]
       }
     ];
@@ -1827,7 +1827,7 @@
         hdrIcon.textContent = "⚡";
         hdrText.textContent = `${passState.plan_label} Active — ${passState.turns_remaining} of ${passState.turns_limit} Troubleshooter Turns Remaining`;
         msgEl.className = "pass-status-msg ok";
-        msgEl.textContent = `✅ Ready for live photo diagnostics${timeLeft ? " (" + timeLeft + ")" : ""}. Studio CAD credits & active session remain untouched.`;
+        msgEl.textContent = `✅ Ready for live photo diagnostics${timeLeft ? " (" + timeLeft + ")" : ""}. Studio AV credits & active session remain untouched.`;
       }
 
       renderDemos();
