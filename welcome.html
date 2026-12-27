@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#FFB300" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18593353590"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'AW-18593353590', {
+      'linker': { 'domains': ['ivolgaco.com', 'app.ivolgaco.com'] }
+    });
+  </script>
+
+  <title>Payment Confirmed — Pixel2Path Studio | Ivolga Co.</title>
+
+  <!-- Golden Oriole Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='200' r='186' fill='%23FFFFFF' stroke='%234A4A4A' stroke-width='8'/%3E%3Ccircle cx='200' cy='200' r='178' fill='none' stroke='%23FFB300' stroke-width='6'/%3E%3Cpath d='M 168,224 C 138,236 95,256 62,268 C 72,272 84,271 96,266 C 80,275 68,280 58,281 C 70,285 85,283 98,277 C 86,286 76,290 68,291 C 98,298 135,292 175,278 L 214,256 Z' fill='%231C1814'/%3E%3Cpath d='M 255,244 C 282,255 318,268 338,278 C 342,288 325,308 295,314 C 272,302 252,274 244,256 Z' fill='%231C1814'/%3E%3Cpath d='M 198,196 C 218,162 246,118 265,86 C 271,88 272,99 267,112 C 276,96 283,84 289,82 C 294,86 292,99 285,114 C 294,101 302,92 308,91 C 328,118 328,185 293,238 C 282,244 265,245 246,240 Z' fill='%231C1814'/%3E%3Cpath d='M 195,196 C 212,175 232,155 248,145 C 258,168 256,202 245,224 C 230,226 210,215 195,196 Z' fill='%23FFD000'/%3E%3Cpath d='M 122,193 C 132,184 150,182 168,187 C 184,191 196,190 212,180 C 228,196 245,218 262,246 C 272,256 286,268 296,274 C 278,274 258,266 242,256 C 222,258 196,248 178,233 C 164,222 156,210 144,204 C 134,200 126,197 122,193 Z' fill='%23FFD000'/%3E%3Cpath d='M 124,191 L 96,195 L 125,198 Z' fill='%238D6E4E'/%3E%3Ccircle cx='140' cy='192' r='6' fill='%2314100C'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg-dark: #0B0D13;
+      --bg-card: #141824;
+      --amber: #FFB300;
+      --amber-light: #FFD54F;
+      --amber-deep: #F59E0B;
+      --green: #4ADE80;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border-subtle: #262E42;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 179, 0, 0.12), transparent 55%),
+        linear-gradient(45deg, #0E1119 25%, transparent 25%),
+        linear-gradient(-45deg, #0E1119 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #0E1119 75%),
+        linear-gradient(-45deg, transparent 75%, #0E1119 75%);
+      background-size: 100% 100%, 22px 22px, 22px 22px, 22px 22px, 22px 22px;
+      background-position: 0 0, 0 0, 0 11px, 11px -11px, -11px 0;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .welcome-card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(180deg, #171C2B 0%, var(--bg-card) 100%);
+      border: 1.5px solid rgba(255, 179, 0, 0.55);
+      border-radius: 18px;
+      padding: 34px 28px 30px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 28px rgba(255, 179, 0, 0.14);
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 22px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      text-align: left;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      display: block;
+      color: var(--amber);
+      font-weight: 900;
+      font-size: 1.04rem;
+      letter-spacing: 1.5px;
+    }
+
+    .brand-sub {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .status-ring-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      position: relative;
+      width: 56px;
+      height: 56px;
+    }
+
+    .status-spinner {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 179, 0, 0.2);
+      border-top-color: var(--amber);
+      animation: p2p-spin 0.85s linear infinite;
+    }
+
+    .status-check {
+      position: absolute;
+      color: var(--green);
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    @keyframes p2p-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    h1 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.38;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .studio-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--amber-light) 0%, var(--amber) 52%, var(--amber-deep) 100%);
+      color: #11131A;
+      font-weight: 800;
+      font-size: 0.96rem;
+      letter-spacing: 0.2px;
+      text-decoration: none;
+      border: 1px solid rgba(255, 236, 179, 0.65);
+      box-shadow: 0 6px 20px rgba(255, 179, 0, 0.28);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .studio-btn:hover,
+    .studio-btn:focus-visible {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+      box-shadow: 0 10px 24px rgba(255, 179, 0, 0.38);
+    }
+
+    .hint-note {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: #64748B;
+    }
+  </style>
+</head>
+<body>
+  <main class="welcome-card" role="main">
+    <div class="brand-row">
+      <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true">
+        <circle cx="200" cy="200" r="186" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="8"/>
+        <circle cx="200" cy="200" r="178" fill="none" stroke="#FFB300" stroke-width="6"/>
+        <path d="M 168,224 C 138,236 95,256 62,268 C 72,272 84,271 96,266 C 80,275 68,280 58,281 C 70,285 85,283 98,277 C 86,286 76,290 68,291 C 98,298 135,292 175,278 L 214,256 Z" fill="#1C1814"/>
+        <path d="M 255,244 C 282,255 318,268 338,278 C 342,288 325,308 295,314 C 272,302 252,274 244,256 Z" fill="#1C1814"/>
+        <path d="M 198,196 C 218,162 246,118 265,86 C 271,88 272,99 267,112 C 276,96 283,84 289,82 C 294,86 292,99 285,114 C 294,101 302,92 308,91 C 328,118 328,185 293,238 C 282,244 265,245 246,240 Z" fill="#1C1814"/>
+        <path d="M 195,196 C 212,175 232,155 248,145 C 258,168 256,202 245,224 C 230,226 210,215 195,196 Z" fill="#FFD000"/>
+        <path d="M 122,193 C 132,184 150,182 168,187 C 184,191 196,190 212,180 C 228,196 245,218 262,246 C 272,256 286,268 296,274 C 278,274 258,266 242,256 C 222,258 196,248 178,233 C 164,222 156,210 144,204 C 134,200 126,197 122,193 Z" fill="#FFD000"/>
+        <path d="M 124,191 L 96,195 L 125,198 Z" fill="#8D6E4E"/>
+        <circle cx="140" cy="192" r="6" fill="#14100C"/>
+      </svg>
+      <div class="brand-meta">
+        <span class="brand-name">IVOLGA CO.</span>
+        <span class="brand-sub">Pixel2Path Studio</span>
+      </div>
+    </div>
+
+    <div class="status-ring-wrap" aria-hidden="true">
+      <div class="status-spinner"></div>
+      <span class="status-check">&#10003;</span>
+    </div>
+
+    <h1>Payment confirmed &mdash; opening Pixel2Path Studio...</h1>
+    <p class="subtitle">Activating your Studio Pass and restoring your workspace automatically.</p>
+
+    <a id="studio-fallback-btn" class="studio-btn" href="https://app.ivolgaco.com/" rel="noopener">
+      Continue to Pixel2Path Studio &rarr;
+    </a>
+    <p id="studio-hint" class="hint-note">If your browser does not redirect within a moment, tap the button above.</p>
+  </main>
+
+  <script>
+    (function () {
+      var STUDIO_ROOT = 'https://app.ivolgaco.com/';
+      var SESSION_RE = /^cs_(live|test)_[A-Za-z0-9_]+$/;
+      var rawSearch = window.location.search || '';
+      var params = new URLSearchParams(rawSearch);
+      var sessionId = (params.get('session_id') || '').trim();
+      var plan = (params.get('plan') || '').trim().toLowerCase();
+
+      if (!SESSION_RE.test(sessionId)) {
+        window.location.replace(STUDIO_ROOT);
+        return;
+      }
+
+      var targetUrl = STUDIO_ROOT + '?session_id=' + encodeURIComponent(sessionId);
+      var fallbackBtn = document.getElementById('studio-fallback-btn');
+      if (fallbackBtn) {
+        fallbackBtn.href = targetUrl;
+      }
+
+      var isTagInspect = (
+        rawSearch.indexOf('gtm_debug=') !== -1 ||
+        rawSearch.indexOf('tag_test=1') !== -1
+      );
+      if (isTagInspect) {
+        var hintEl = document.getElementById('studio-hint');
+        if (hintEl) {
+          hintEl.textContent = 'Tag inspection mode active — auto-redirect paused. Use the button above to enter Studio.';
+        }
+      }
+
+      var hasRedirected = false;
+      function goToStudio() {
+        if (isTagInspect || hasRedirected) {
+          return;
+        }
+        hasRedirected = true;
+        window.location.replace(targetUrl);
+      }
+
+      var convValue = (plan === 'day') ? 8.0 : 25.0;
+      var storageKey = 'p2p_gads_conv_' + sessionId;
+      var alreadyFired = false;
+
+      try {
+        if (window.localStorage && window.localStorage.getItem(storageKey)) {
+          alreadyFired = true;
+        }
+      } catch (eRead) {}
+
+      if (!alreadyFired) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(storageKey, '1');
+          }
+        } catch (eWrite) {}
+
+        gtag('event', 'conversion', {
+          'send_to': 'AW-18593353590/KdDUCNuIzsYdEPaegKJF',
+          'value': convValue,
+          'currency': 'USD',
+          'transaction_id': sessionId,
+          'event_callback': goToStudio
+        });
+
+        setTimeout(goToStudio, 900);
+      } else {
+        goToStudio();
+      }
+    })();
+  </script>
+</body>
+</html>
