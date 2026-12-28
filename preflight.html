@@ -1801,6 +1801,144 @@
       line-height: 1.38;
     }
 
+    /* Compact Secondary Headless CAD / STEP API & MCP Developer Callout Strip */
+    .dev-api-strip {
+      margin: -14px auto 26px;
+      padding: 13px 16px;
+      background: linear-gradient(180deg, rgba(13, 19, 31, 0.94) 0%, rgba(11, 15, 24, 0.97) 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.34);
+      border-left: 3.5px solid var(--emerald);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dev-api-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .dev-api-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      color: #6EE7B7;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    .dev-endpoint-pill {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #090D16;
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.72rem;
+      color: #CBD5E1;
+    }
+    .dev-endpoint-pill code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: #A5F3FC;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .dev-ver-badge {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #6EE7B7;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
+    .dev-ep-sep {
+      color: #475569;
+      font-weight: 900;
+    }
+    .dev-api-main {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+    .dev-api-text {
+      flex: 1 1 520px;
+      min-width: 0;
+    }
+    .dev-api-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #F8FAFC;
+      margin-bottom: 3px;
+    }
+    .dev-api-copy {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.44;
+    }
+    .dev-api-copy code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: #E2E8F0;
+      font-size: 0.73rem;
+    }
+    .dev-api-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px 12px;
+    }
+    .btn-dev-api-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(16, 185, 129, 0.14);
+      color: #ECFDF5;
+      border: 1.5px solid rgba(52, 211, 153, 0.65);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      line-height: 1.3;
+      text-decoration: none;
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-dev-api-pill:hover,
+    .btn-dev-api-pill:focus-visible {
+      transform: translateY(-2px);
+      background: rgba(52, 211, 153, 0.24);
+      border-color: var(--emerald);
+      color: #FFFFFF;
+      box-shadow: 0 5px 16px rgba(52, 211, 153, 0.2);
+      outline: none;
+    }
+    .link-dev-api-secondary {
+      color: #7DD3FC;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .link-dev-api-secondary:hover,
+    .link-dev-api-secondary:focus-visible {
+      color: #FFFFFF;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      outline: none;
+    }
+
     /* Beginner FAQ Strip */
     .faq-strip { max-width: 960px; margin: 6px auto 34px; }
     .faq-strip h2 { font-size: 1.15rem; font-weight: 900; text-align: center; margin-bottom: 11px; color: #FFFFFF; }
@@ -1927,6 +2065,10 @@
       .machine-compat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .spool-swatches-grid { grid-template-columns: 1fr; }
       .workflow-grid { grid-template-columns: 1fr; }
+      .dev-api-strip { padding: 12px 13px; border-radius: 14px; }
+      .dev-endpoint-pill { border-radius: 10px; padding: 5px 9px; width: 100%; }
+      .btn-dev-api-pill { width: 100%; }
+      .link-dev-api-secondary { white-space: normal; }
 
       .cyan-card, .step3-card { padding: 13px; border-radius: 18px; }
       .howto-steps-inline { font-size: 0.73rem; gap: 5px; }
@@ -2419,6 +2561,29 @@
           <strong class="workflow-card-title">AI Troubleshooter</strong>
           <span class="workflow-card-desc">Step-by-step slicer, laser &amp; CNC diagnostics.</span>
         </a>
+      </div>
+    </section>
+
+    <!-- SECONDARY DEVELOPER / AUTOMATION CALLOUT STRIP (HEADLESS CAD / STEP API & MCP 0.2.0) -->
+    <section id="headlessCadApiStrip" class="dev-api-strip" aria-label="Headless CAD and STEP API and MCP Server">
+      <div class="dev-api-top">
+        <span class="dev-api-eyebrow">🤖 04 · Headless API &amp; MCP Server (n8n · Shopify/Etsy POD · Cursor/Claude)</span>
+        <span class="dev-endpoint-pill">
+          <code>https://mcp.trueguardhq.com/mcp/cad</code>
+          <span class="dev-ver-badge">0.2.0</span>
+          <span class="dev-ep-sep" aria-hidden="true">·</span>
+          <code>POST /v1/cad/compile-raster</code>
+        </span>
+      </div>
+      <div class="dev-api-main">
+        <div class="dev-api-text">
+          <h3 class="dev-api-title">Automating CAD Batches or AI Agent Pipelines?</h3>
+          <p class="dev-api-copy">Compile PNG/WebP cutouts into closed AutoCAD R2010 millimeter <code>.DXF</code> (bulge arcs), 1:1 mm Laser/Centerline <code>.SVG</code>, and ISO 10303-21 STEP AP214 solids—or repair broken <code>.DXF</code>/<code>.SVG</code> loops—via stateless REST &amp; Streamable HTTP MCP ($0.03–$0.05/file, Ed25519 physics receipt, 24h signed download URLs).</p>
+        </div>
+        <div class="dev-api-actions">
+          <a href="https://trueguardhq.com/?ref=ivolgaco_preflight#api-key" target="_blank" rel="noopener" class="btn-dev-api-pill">Mint Free 3-File Trial Key ($0, No Card) → $5 Starter Pack</a>
+          <a href="https://github.com/ivanou18-dot/trueguard-mcp-examples" target="_blank" rel="noopener" class="link-dev-api-secondary">n8n POD Workflow &amp; Python Examples (MIT) →</a>
+        </div>
       </div>
     </section>
 
