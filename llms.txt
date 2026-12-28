@@ -84,3 +84,6 @@
 - [1:1mm LightBurn Leather Patch, Black Slate Polarity & 1-Line Centerline Generator (.SVG / .DXF)](https://ivolgaco.com/laser-leather-patch-svg)
 - [Sticker Halo, 4-Layer Color Vinyl & Bridged Stencil .SVG / Free Silhouette Basic .DXF Generator](https://ivolgaco.com/cricut-sticker-halo-stencil-svg)
 - [Self-Relocating M5/M8 Brass Branding Iron, 1-Line V-Carve & V-Bevel CNC Die (.DXF / .STL / AP214 .STEP)](https://ivolgaco.com/brass-branding-iron-die-stl-dxf)
+
+## Headless CAD / STEP API & Streamable HTTP MCP (`0.2.0` — Automation & AI Agents)
+- [TrueGuardHQ Headless CAD MCP & REST Endpoint](https://mcp.trueguardhq.com/mcp/cad) & [Machine Index (llms.txt)](https://mcp.trueguardhq.com/llms.txt): Stateless REST (`POST /v1/cad/compile-raster`) & Streamable HTTP MCP compiling PNG/WebP cutouts into closed AutoCAD R2010 mm `.DXF` (bulge arcs), 1:1 mm Laser/Centerline `.SVG`, and ISO 10303-21 `AP214 .STEP` solids—or repairing broken `.DXF`/`.SVG` loops—with Ed25519 physics receipts.
