@@ -74,7 +74,7 @@
 
 - [Pixel2Path Studio Overview & Live Benchmarks — Turn Messy Logos, AI Art & Maps into 1:1mm 3D Print & Cut Files](https://ivolgaco.com/)
 - [Launch Pixel2Path Studio Web App](https://app.ivolgaco.com/)
-- [Free Browser Pre-CAD X-Ray ("Will Your ChatGPT Logo or Client PNG Actually Print or Cut?")](https://ivolgaco.com/preflight)
+- [Free Browser Pre-CAD & AI-Mesh X-Ray ("Will Your ChatGPT Logo, .3MF, .STL, .STEP, .SVG or .DXF Actually Print or Cut?")](https://ivolgaco.com/preflight): 100% browser-local (`0 MB` server upload, zero login) Pre-Flight X-Ray inspecting raster images (`PNG/JPG/WEBP`), `.3MF` (`STORE`/`DEFLATE` ZIP + sub-models + `3F = 2E` watertight 2-manifold + floating `Z_min > 0.12 mm`), `.STL`, `ISO 10303-21 AP214 .STEP` (`MANIFOLD_SOLID_BREP` & `EXTRUDED_AREA_SOLID` + `CONVERSION_BASED_UNIT('INCH', ...)`), `.SVG`, and `.DXF` (`$INSUNITS` & bulge arcs) with an **AI-CAD `25.4× / 10× / 1000×` Unit & Scale-Drift Sanity Detector** and 5-machine physical readiness scorecard.
 - [Official User & Technical Manual](https://ivolgaco.com/guide)
 - [Ready-to-Cut CAD Vault](https://ivolgaco.com/vault)
 - [AI Workshop Hardware Troubleshooter](https://ivolgaco.com/troubleshooter)

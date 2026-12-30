@@ -658,23 +658,24 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.20) 0%, rgba(14, 165, 233, 0.24) 100%);
-      color: #ECFEFF;
-      border: 2px solid var(--cyan);
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.18);
+      background: linear-gradient(135deg, rgba(255, 179, 0, 0.14) 0%, rgba(22, 26, 38, 0.95) 100%);
+      color: #FEF3C7;
+      border: 1.5px solid #FFB300;
+      box-shadow: 0 0 12px rgba(255, 179, 0, 0.18);
       border-radius: 999px;
       padding: 5px 13px;
       font-size: 0.76rem;
       font-weight: 900;
       white-space: nowrap;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
     .btn-upload-stage:hover, .btn-upload-stage:focus-visible {
-      transform: translateY(-2px);
-      border-color: var(--amber);
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(255, 179, 0, 0.25) 0%, rgba(36, 29, 18, 0.97) 100%);
+      border-color: #FFB300;
       color: #FFFFFF;
-      box-shadow: 0 6px 16px rgba(255, 179, 0, 0.25);
+      box-shadow: 0 0 18px rgba(255, 179, 0, 0.38);
       outline: none;
     }
 
@@ -1270,7 +1271,10 @@
     .compat-name { font-size: 0.68rem; font-weight: 800; color: #F1F5F9; }
     .compat-state { font-size: 0.63rem; font-weight: 800; line-height: 1.2; }
     .compat-badge.is-crisp .compat-state { color: #86EFAC; }
+    .compat-badge.is-info { border-color: rgba(148, 163, 184, 0.34); background: #0C121E; }
+    .compat-badge.is-info .compat-state { color: #7DD3FC; }
     .compat-badge.is-warn .compat-state { color: #FDE047; }
+    .compat-subnote { font-size: 0.57rem; font-weight: 600; color: #94A3B8; line-height: 1.15; }
 
     .contrast-controls {
       display: flex;
@@ -2156,7 +2160,7 @@
     </section>
 
     <!-- HIDDEN FILE INPUT -->
-    <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif" hidden />
+    <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,.3mf,.stl,.step,.stp,.svg,.dxf,image/svg+xml,model/3mf,model/stl" hidden />
 
     <!-- STEP 1 — UPLOAD & PICK MACHINE -->
     <section class="step1-wrap" aria-label="Step 1: Upload and Pick Machine">
@@ -2229,11 +2233,11 @@
       <div id="uploadStage" class="upload-stage">
         <div id="dropzoneCard" class="dropzone-card" role="button" tabindex="0" aria-label="Drop an image here, click to browse, or press Ctrl+V to paste">
           <div class="dropzone-icon" aria-hidden="true">🖼️</div>
-          <div class="dropzone-title">Drop Your Image Here — or Click to Browse</div>
+          <div class="dropzone-title">Drop Your Image or CAD / 3D Mesh Here — or Click to Browse</div>
           <div class="dropzone-sub">
-            Drop AI logos, messy client JPEGs, or wall-mural plans locally (<strong>0 server upload</strong> · PNG/JPG/WEBP or <strong>Ctrl+V</strong>) to spot <strong>&lt; 0.45mm</strong> vanishing walls, <strong>&lt; 0.52mm</strong> fusing grooves &amp; Prime-Tower keep-outs before wasting material.
+            Drop AI logos, client PNGs/JPEGs (or <strong>Ctrl+V</strong>), or external CAD &amp; AI-mesh files (<strong>.3MF · .STL · .STEP · .SVG · .DXF</strong>) locally (<strong>0 server upload</strong>) to spot <strong>&lt; 0.45mm</strong> vanishing walls, non-manifold edges &amp; <strong>25.4&times;</strong> inch/meter scale drift before wasting material.
           </div>
-          <span class="btn-choose-gold" style="pointer-events:none;">📥 Choose Image From Device</span>
+          <span class="btn-choose-gold" style="pointer-events:none;">📥 Choose Image or CAD File (.PNG/.JPG · .3MF/.STL/.STEP/.SVG/.DXF)</span>
 
           <div class="starter-pills-wrap">
             <div class="starter-kicker">✨ Test both X-Ray &amp; Photo Gate paths right now in 1 click:</div>
@@ -2259,7 +2263,7 @@
         <div id="leftPreviewCol" class="cyan-card left-preview-col">
           <div class="card-top-row">
             <h3 class="card-heading">📌 Live Preview Stage</h3>
-            <button type="button" id="btnResetImage" class="btn-upload-stage">📤 Upload Your Own Image</button>
+            <button type="button" id="btnResetImage" class="btn-upload-stage">📤 Upload Your Own Image or CAD</button>
           </div>
 
           <div class="quick-demo-strip">
@@ -2317,11 +2321,43 @@
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: CARD 1 (PLANNED SIZE & CHECK), CARD 2 (COLOR MOCKUP), WALL SIGN & STEP 3 -->
+        <!-- RIGHT COLUMN: CARD 0 (CAD X-RAY, WHEN .3MF/.STL/.STEP/.SVG/.DXF DROPPED), CARD 1 (PLANNED SIZE & CHECK), CARD 2 (COLOR MOCKUP), WALL SIGN & STEP 3 -->
         <div class="right-cards-stack">
 
+          <!-- CARD 0: PURE-BROWSER .3MF / .STL / .STEP / .SVG / .DXF TOPOLOGY & 25.4x SCALE-DRIFT X-RAY -->
+          <article id="cadXrayCard" class="cyan-card" hidden>
+            <div class="card-top-row">
+              <h3 id="cadCardHeading" class="card-heading">🧊 Pre-CAD Topology &amp; 25.4&times; Scale-Drift X-Ray</h3>
+              <span id="cadFormatPill" class="bed-fit-badge">.3MF · millimeter</span>
+            </div>
+
+            <div id="cadTopologyBanner" class="mockup-active-badge" style="display:block;margin-bottom:8px;">
+              ✅ 3F == 2E Watertight 2-Manifold Verified
+            </div>
+
+            <ul id="cadMetricsList" class="diy-list" style="margin-bottom:10px;"></ul>
+
+            <div id="cadScaleDriftBox" style="background:#0B101C;border:1.5px solid rgba(255,179,0,0.45);border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+              <div id="cadDriftHeadline" style="font-size:0.84rem;font-weight:900;color:#FDE68A;margin-bottom:4px;"></div>
+              <p id="cadDriftExplanation" style="font-size:0.77rem;color:#CBD5E1;line-height:1.44;margin-bottom:8px;"></p>
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+                <span style="font-size:0.73rem;font-weight:800;color:#94A3B8;">Unit Scale Preview:</span>
+                <button type="button" class="chip-btn is-active" data-cad-mult="1">1&times; As-Saved</button>
+                <button type="button" class="chip-btn" data-cad-mult="25.4">&times;25.4 (in&rarr;mm)</button>
+                <button type="button" class="chip-btn" data-cad-mult="10">&times;10 (cm&rarr;mm)</button>
+                <button type="button" class="chip-btn" data-cad-mult="1000">&times;1000 (m&rarr;mm)</button>
+                <button type="button" class="chip-btn" data-cad-mult="0.03937008">&divide;25.4 (mm&rarr;in)</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="adv-sub-label" style="margin-bottom:6px;">5-Machine Physical Readiness Scorecard</div>
+              <div id="cadMachineCompatStrip" class="machine-compat-strip"></div>
+            </div>
+          </article>
+
           <!-- CARD 1: PLANNED SIZE & "BREAK OR BLOB" CHECK -->
-          <article class="cyan-card">
+          <article id="rasterSizeCard" class="cyan-card">
             <div class="card-top-row">
               <h3 class="card-heading">📐 Planned Size &amp; &ldquo;Break or Blob&rdquo; Check</h3>
             </div>
@@ -2492,11 +2528,11 @@
             </ul>
           </article>
 
-          <!-- STEP 3 — EXACT RESTORED 3-PILL STACK FROM HEAD (LARGE FREE .PNG PILL FIRST) -->
+          <!-- STEP 3 — EXACT RESTORED 3-PILL STACK FROM HEAD (LARGE FREE .PNG PILL FIRST, DYNAMICALLY ADAPTED FOR CAD X-RAY) -->
           <div id="step3Card" class="step3-card" aria-label="Step 3: Download Resized PNG or Open in Studio">
             <div class="step-banner" style="margin-bottom:2px;">
               <span class="step-pill-badge gold">Step 3</span>
-              <h3 class="step-banner-title">Download Resized .PNG or Open in Studio</h3>
+              <h3 id="step3BannerTitle" class="step-banner-title">Download Resized .PNG or Open in Studio</h3>
             </div>
 
             <div class="step3-mode-stack">
@@ -2506,12 +2542,12 @@
                 <button type="button" id="chipDlCustom" class="chip-btn is-active" data-dl-colors="custom" aria-pressed="true">🎨 Custom Palette Colors</button>
               </div>
 
-              <!-- 1st Pill: Big Full-Width Solid Amber-Gold Stadium Pill (Borderless 300-DPI Resized .PNG) -->
+              <!-- 1st Pill: Big Full-Width Solid Amber-Gold Stadium Pill (Borderless 300-DPI Resized .PNG for Raster Images) -->
               <button type="button" id="btnSaveCheckCard" class="btn-download-png-big">
                 ⬇️ Download Resized Image (.PNG — 50 × 50 mm)
               </button>
 
-              <p class="step3-helper-note">
+              <p id="step3HelperNote" class="step3-helper-note">
                 Exports a clean, borderless <strong>300 DPI .PNG</strong> scaled to your exact <strong id="step3SizeSpan">50 × 50 mm</strong> physical dimensions (zero cropping needed).
               </p>
 
@@ -2643,6 +2679,6 @@
     </p>
   </footer>
 
-  <script type="module" src="/assets/js/preflight-app.js?v=9"></script>
+  <script type="module" src="/assets/js/preflight-app.js?v=11"></script>
 </body>
 </html>
