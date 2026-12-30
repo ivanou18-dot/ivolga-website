@@ -9,6 +9,13 @@
 
 import { loadHollyEmblemImage, createCocoaStickerImage, loadDogDemoImage } from './preflight-demos.js?v=9';
 import { exportBorderlessResizedPng, exportXRaySummaryCardPng } from './preflight-scorecard.js?v=9';
+import {
+  isCadFilename,
+  parseCadFileBytes,
+  detectCadScaleDrift,
+  evaluateCadFor5Machines,
+  renderCadXRayToCanvas
+} from './preflight-cad-parser.js?v=11';
 
 const MM_PER_INCH = 25.4;
 const MIN_MM = 5;
@@ -73,6 +80,9 @@ const SVG_EYE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" str
 
 const state = {
   hasImage: false,
+  isCadMode: false,
+  cadReport: null,
+  cadPreviewMultiplier: 1.0,
   sourceImg: null,
   imageLabel: '',
   demoId: '',
@@ -871,6 +881,34 @@ async function ingestImageElement(img, label, demoId = '', initialWidthMm = 50) 
   if (!natW || !natH) return;
 
   state.sourceImg = img;
+  state.isCadMode = false;
+  state.cadReport = null;
+  state.cadPreviewMultiplier = 1.0;
+  if (els.cadXrayCard) els.cadXrayCard.hidden = true;
+  if (els.rasterSizeCard) els.rasterSizeCard.hidden = false;
+  if (els.btnSaveCheckCard) els.btnSaveCheckCard.hidden = false;
+  if (els.btnResetImage) els.btnResetImage.textContent = '📤 Upload Your Own Image';
+  if (els.step3BannerTitle) els.step3BannerTitle.textContent = 'Download Resized .PNG or Open in Studio';
+  if (els.btnSaveSummaryCard) els.btnSaveSummaryCard.textContent = '📊 Save X-Ray Summary Card';
+  if (els.mobileJumpStep3Btn) els.mobileJumpStep3Btn.textContent = 'Step 3: .PNG / Studio ↓';
+  if (els.primaryStudioCta) {
+    els.primaryStudioCta.textContent = '🚀 Need Real 3D .STL/.3MF/.STEP or .SVG/.DXF Cut Paths? Open in Pixel2Path Studio →';
+  }
+  if (els.step3HelperNote) {
+    els.step3HelperNote.hidden = false;
+    els.step3HelperNote.textContent = '';
+    els.step3HelperNote.appendChild(document.createTextNode('Exports a clean, borderless '));
+    const b1 = document.createElement('strong');
+    b1.textContent = '300 DPI .PNG';
+    els.step3HelperNote.appendChild(b1);
+    els.step3HelperNote.appendChild(document.createTextNode(' scaled to your exact '));
+    const bSize = document.createElement('strong');
+    bSize.id = 'step3SizeSpan';
+    bSize.textContent = '50 × 50 mm';
+    els.step3SizeSpan = bSize;
+    els.step3HelperNote.appendChild(bSize);
+    els.step3HelperNote.appendChild(document.createTextNode(' physical dimensions (zero cropping needed).'));
+  }
   state.srcWidth = natW;
   state.srcHeight = natH;
   state.aspectRatio = natH / natW;
@@ -938,11 +976,267 @@ async function ingestImageElement(img, label, demoId = '', initialWidthMm = 50) 
   runGentleWipeNudgeOnce();
 }
 
+function renderCadCockpitUI() {
+  const rep = state.cadReport;
+  if (!rep || !rep.valid) return;
+  const mult = state.cadPreviewMultiplier || 1.0;
+  const sx = (rep.spanXyzMm[0] || 0) * mult;
+  const sy = (rep.spanXyzMm[1] || 0) * mult;
+  const sz = (rep.spanXyzMm[2] || 0) * mult;
+  state.widthMm = Math.max(MIN_MM, Math.min(MAX_WALL_MM, sx || 50));
+  state.aspectRatio = sx > 1e-4 ? (sy / sx) : 1.0;
+
+  if (els.cadXrayCard) els.cadXrayCard.hidden = false;
+  if (els.rasterSizeCard) els.rasterSizeCard.hidden = true;
+  if (els.spoolCard) els.spoolCard.hidden = true;
+  if (els.viewToggleBar) els.viewToggleBar.hidden = true;
+  if (els.gateStageBadge) els.gateStageBadge.hidden = true;
+  if (els.xrayLegend) els.xrayLegend.hidden = true;
+  if (els.btnSaveCheckCard) els.btnSaveCheckCard.hidden = true;
+  if (els.downloadColorChoiceRow) els.downloadColorChoiceRow.hidden = true;
+  if (els.btnResetImage) els.btnResetImage.textContent = '📤 Load Another Image or CAD';
+  if (els.step3BannerTitle) els.step3BannerTitle.textContent = 'Save Pre-CAD X-Ray Card or Open in Studio';
+  if (els.btnSaveSummaryCard) els.btnSaveSummaryCard.textContent = '📊 Save Pre-CAD X-Ray Summary Card (.PNG)';
+  if (els.mobileJumpStep3Btn) els.mobileJumpStep3Btn.textContent = 'Step 3: X-Ray Card / Studio ↓';
+  if (els.primaryStudioCta) {
+    els.primaryStudioCta.textContent = '🚀 Generate or Convert 1:1 .3MF, .STL, AP214 .STEP, .SVG & .DXF in Pixel2Path Studio →';
+  }
+  if (els.step3HelperNote) {
+    const cadDimSummary = rep.is3d
+      ? `${sx.toFixed(1)} × ${sy.toFixed(1)} × ${sz.toFixed(1)} mm`
+      : `${sx.toFixed(1)} × ${sy.toFixed(1)} mm`;
+    els.step3HelperNote.hidden = false;
+    els.step3HelperNote.textContent =
+      `Inspected ${rep.format.toUpperCase()} geometry (${cadDimSummary}) 100% locally in your browser (0 server upload). Save the X-Ray inspection card below or open Pixel2Path Studio to generate multi-spool .3MF, .STL, AP214 .STEP, .SVG & .DXF toolpaths.`;
+  }
+
+  // Zero-XSS Orthographic Canvas Rendering (Shaded Left + Wireframe/Raking X-Ray Right)
+  const dispW = 640, dispH = 500;
+  state.dispWidth = dispW;
+  state.dispHeight = dispH;
+  if (els.origCanvas) {
+    els.origCanvas.width = dispW;
+    els.origCanvas.height = dispH;
+    renderCadXRayToCanvas(els.origCanvas, rep, { mode: 'shaded', multiplier: mult });
+  }
+  if (els.xrayCanvas) {
+    els.xrayCanvas.hidden = false;
+    els.xrayCanvas.width = dispW;
+    els.xrayCanvas.height = dispH;
+    renderCadXRayToCanvas(els.xrayCanvas, rep, { mode: 'xray', multiplier: mult });
+  }
+  if (els.wipeDivider) els.wipeDivider.hidden = false;
+  if (els.stageTagLeft) els.stageTagLeft.textContent = rep.is3d ? 'SHADED ELEVATION' : 'CAD LAYERS';
+  if (els.stageTagRight) {
+    els.stageTagRight.hidden = false;
+    els.stageTagRight.textContent = 'TOPOLOGY & SCALE X-RAY';
+  }
+
+  if (els.cadFormatPill) {
+    els.cadFormatPill.textContent = `${rep.format.toUpperCase()} · ${rep.declaredUnit}`;
+  }
+
+  if (els.cadTopologyBanner) {
+    let bannerTxt = '';
+    let ok = Boolean(rep.isManifoldClosed);
+    if (rep.format === '3mf' || rep.format === 'stl') {
+      if (ok && !rep.floatingAboveBed) {
+        const seamTag = (rep.sharedInterBodySeamEdges || 0) > 0
+          ? ` · ${rep.sharedInterBodySeamEdges.toLocaleString()} conformal multi-color seam edges`
+          : '';
+        bannerTxt = `✅ 3F == 2E Watertight 2-Manifold (${rep.totalFaces.toLocaleString()} faces · ${rep.totalEdges.toLocaleString()} edges${seamTag})`;
+      } else if (ok && rep.floatingAboveBed) {
+        ok = false;
+        bannerTxt = `⚠️ Watertight Mesh, but Floating Above Bed (Z_min = ${rep.zMinMm.toFixed(2)} mm > 0.12 mm)`;
+      } else {
+        bannerTxt = `🚨 Non-Manifold Mesh: ${rep.openBoundaryEdges} open boundary edges · ${rep.nonManifoldEdges} non-manifold edges · ${rep.degenerateFaces} zero-area faces`;
+      }
+    } else if (rep.format === 'step') {
+      bannerTxt = ok
+        ? `✅ Closed ISO 10303-21 ${rep.stepSchema} B-Rep (${rep.solidBodyCount} solid${rep.solidBodyCount === 1 ? '' : 's'})`
+        : `⚠️ Open Shell / Unpaired Oriented-Edge Warning (${rep.openBoundaryEdges} unmatched edges)`;
+    } else {
+      bannerTxt = ok
+        ? `✅ ${rep.closedLoopCount} Closed 1:1 Cut Loops (${rep.openPathCount} unclosed cut paths)`
+        : `⚠️ ${rep.openPathCount} Unclosed Cut Path(s) Detected (${rep.closedLoopCount} closed loops)`;
+    }
+    els.cadTopologyBanner.textContent = bannerTxt;
+    els.cadTopologyBanner.style.borderColor = ok ? 'rgba(52, 211, 153, 0.55)' : 'rgba(255, 82, 82, 0.65)';
+    els.cadTopologyBanner.style.color = ok ? '#6EE7B7' : '#FCA5A5';
+  }
+
+  // Populate Metrics List strictly via createElement + textContent (Zero innerHTML / Zero XSS!)
+  if (els.cadMetricsList) {
+    els.cadMetricsList.textContent = '';
+    const rows = [];
+    const dimStr = rep.is3d
+      ? `${sx.toFixed(2)} × ${sy.toFixed(2)} × ${sz.toFixed(2)} mm (${(sx / MM_PER_INCH).toFixed(2)} × ${(sy / MM_PER_INCH).toFixed(2)} in)`
+      : `${sx.toFixed(2)} × ${sy.toFixed(2)} mm (${(sx / MM_PER_INCH).toFixed(2)} × ${(sy / MM_PER_INCH).toFixed(2)} in)`;
+    rows.push(['Measured XYZ Span:', dimStr]);
+
+    if (rep.format === '3mf') {
+      rows.push(['Objects / Spools:', `${rep.objectCount} mesh solid(s) (per-solid 3F==2E) · ${rep.extruderCount} AMS extruder slot(s)${rep.hasUvTexture ? ' · UV Texture' : ''}`]);
+      if ((rep.sharedInterBodySeamEdges || 0) > 0) {
+        rows.push(['Conformal Color Seams:', `${rep.sharedInterBodySeamEdges.toLocaleString()} shared inter-body mating edges (0 gaps)`]);
+      }
+      rows.push(['Bed Grounding:', rep.floatingAboveBed ? `Floating (Z_min = ${rep.zMinMm.toFixed(2)} mm)` : `Grounded (Z_min = ${rep.zMinMm.toFixed(2)} mm)`]);
+    } else if (rep.format === 'stl') {
+      rows.push(['STL Encoding & Volume:', `${rep.stlEncoding.toUpperCase()} · ${rep.vertexCount.toLocaleString()} welded vertices · ${Math.round(rep.volumeMm3).toLocaleString()} mm³`]);
+    } else if (rep.format === 'step') {
+      const brepDetail = `${rep.manifoldSolidCount + rep.brepWithVoidsCount} B-Rep + ${rep.extrudedAreaSolidCount} Extruded Solid(s) · ${rep.hexColors.length} colour(s)`;
+      rows.push(['STEP Solid Entities:', brepDetail]);
+      if (rep.cylinderDiametersMm && rep.cylinderDiametersMm.length > 0) {
+        rows.push(['Cylindrical Bores:', rep.cylinderDiametersMm.map((d) => `Ø${d.toFixed(2)} mm`).join(', ')]);
+      }
+    } else if (rep.format === 'svg') {
+      rows.push(['SVG Paths & Calibration:', `${rep.closedLoopCount} closed · ${rep.centerlineOpenCount} 1-line score · ${rep.totalBezierSegments} Beziers${rep.hasScaleRef50mm ? ' · 50mm REF ✓' : ''}`]);
+    } else if (rep.format === 'dxf') {
+      rows.push(['DXF Header & Bulges:', `${rep.acadVer} · $INSUNITS=${rep.insUnitsCode} (${rep.declaredUnit}) · ${rep.bulgeArcCount} bulge arcs`]);
+      rows.push(['DXF Layers:', rep.layers.slice(0, 5).join(', ') || '0']);
+    }
+
+    for (const [k, v] of rows) {
+      const li = document.createElement('li');
+      const st = document.createElement('strong');
+      st.textContent = k + ' ';
+      const sp = document.createElement('span');
+      sp.className = 'diy-val';
+      sp.textContent = v;
+      li.appendChild(st);
+      li.appendChild(sp);
+      els.cadMetricsList.appendChild(li);
+    }
+  }
+
+  // Scale-Drift Box & Active Multiplier Pills
+  const drift = detectCadScaleDrift(rep, mult);
+  if (els.cadDriftHeadline) els.cadDriftHeadline.textContent = drift.headline;
+  if (els.cadDriftExplanation) els.cadDriftExplanation.textContent = drift.explanation;
+  if (els.cadScaleDriftBox) {
+    els.cadScaleDriftBox.style.borderColor = drift.severity === 'severe'
+      ? 'rgba(255, 82, 82, 0.72)'
+      : (drift.driftDetected ? 'rgba(255, 179, 0, 0.58)' : 'rgba(52, 211, 153, 0.45)');
+  }
+  document.querySelectorAll('[data-cad-mult]').forEach((btn) => {
+    const bm = parseFloat(btn.getAttribute('data-cad-mult')) || 1;
+    const act = Math.abs(bm - mult) < 1e-4;
+    btn.classList.toggle('is-active', act);
+  });
+
+  // 5-Machine Readiness Strip (Zero innerHTML! Distinguishes ✅ Ready vs 2D/3D Format Info vs ⚠️ Defect)
+  const machs = evaluateCadFor5Machines(rep, mult, getActiveBedMm());
+  if (els.cadMachineCompatStrip) {
+    els.cadMachineCompatStrip.textContent = '';
+    for (const m of machs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const toneCls = (m.crisp || m.wallKitEligible)
+        ? 'is-crisp'
+        : (m.statusKind === 'format_mismatch' ? 'is-info' : 'is-warn');
+      btn.className = `compat-badge ${toneCls} ${m.id === state.machineId ? 'is-selected' : ''}`;
+      btn.title = m.note;
+      btn.addEventListener('click', () => {
+        selectMachine(m.id);
+        renderCadCockpitUI();
+      });
+      const nm = document.createElement('span');
+      nm.className = 'compat-name';
+      nm.textContent = `${m.icon} ${m.name}`;
+      const st = document.createElement('span');
+      st.className = 'compat-state';
+      st.textContent = m.badgeLabel || (m.crisp ? '✅ Ready' : (m.wallKitEligible ? '🧱 Wall Kit' : '⚠️ Check'));
+      btn.appendChild(nm);
+      btn.appendChild(st);
+      if (m.statusKind === 'format_mismatch') {
+        const sub = document.createElement('span');
+        sub.className = 'compat-subnote';
+        sub.textContent = `${Math.round(sx)}×${Math.round(sy)}mm proj.`;
+        btn.appendChild(sub);
+      }
+      els.cadMachineCompatStrip.appendChild(btn);
+    }
+  }
+
+  // Giant Multi-Tile Wall Calculator if 3D > bed
+  const tilePlan = computeTilePlan(sx, sy, getActiveBedMm(), rep.extruderCount >= 2);
+  if (els.wallSignCard) {
+    const showWall = supportsMultiTileWall() && tilePlan.active;
+    els.wallSignCard.hidden = !showWall;
+    if (showWall) {
+      els.diyTilesVal.textContent = `${tilePlan.cols} × ${tilePlan.rows} = ${tilePlan.total} tiles (${tilePlan.tileW} × ${tilePlan.tileH} mm each)`;
+      els.diyClipsVal.textContent = `${tilePlan.clips} hidden seam clips + 4 wall stand-offs`;
+      els.diyLedVal.textContent = `${tilePlan.ledMeters} m (${tilePlan.ledFeet} ft) around the back perimeter`;
+    }
+  }
+  drawPuzzleGridOverlay(tilePlan, true);
+
+  if (els.xrayThresholdCaption) {
+    els.xrayThresholdCaption.textContent =
+      `Inspecting ${rep.filename} (${rep.format.toUpperCase()}) at ${sx.toFixed(2)} × ${sy.toFixed(2)}${rep.is3d ? ' × ' + sz.toFixed(2) : ''} mm · 100% browser-local (0 server upload).`;
+  }
+  updateStep3SizeAndStudioLinks();
+  setMobileStickySummary(
+    rep.isManifoldClosed && !drift.driftDetected ? 'safe' : 'caution',
+    `${rep.format.toUpperCase()} · ${Math.round(sx)} × ${Math.round(sy)} mm`
+  );
+}
+
+async function ingestCadFileObject(file) {
+  document.body.setAttribute('data-busy', '1');
+  try {
+    if (file.size > 128 * 1024 * 1024) {
+      document.body.setAttribute('data-busy', '0');
+      showToast('CAD file exceeds 128 MB safe browser limit.');
+      return;
+    }
+    const buf = await file.arrayBuffer();
+    const rep = await parseCadFileBytes(buf, file.name || 'model.stl');
+    document.body.setAttribute('data-busy', '0');
+    if (!rep || !rep.valid) {
+      showToast((rep && rep.error) ? rep.error : 'Could not parse CAD file.');
+      return;
+    }
+
+    state.hasImage = true;
+    state.isCadMode = true;
+    state.cadReport = rep;
+    state.cadPreviewMultiplier = 1.0;
+    state.imageLabel = (file.name || 'CAD Model').replace(/\.[^.]+$/, '');
+    state.latestAnalysis = {
+      xrayCompatible: true,
+      safeWidthMm: Math.max(15, rep.spanXyzMm[0] || 50),
+      thinPixels: 0,
+      tightGapPixels: 0,
+      machineStrip: []
+    };
+
+    if (els.uploadStage) els.uploadStage.hidden = true;
+    if (els.cockpitWrap) els.cockpitWrap.hidden = false;
+    if (els.mobileStickyBar) els.mobileStickyBar.classList.add('is-ready');
+    document.body.classList.add('has-mobile-bar');
+    if (els.activeFileBadge) {
+      els.activeFileBadge.textContent = `${file.name} (${rep.format.toUpperCase()} · ${(file.size / 1024).toFixed(1)} KB) · Local CAD X-Ray`;
+    }
+    document.querySelectorAll('[data-starter-pill]').forEach((btn) => btn.classList.remove('is-active'));
+
+    setWipePercent(50);
+    renderCadCockpitUI();
+    runGentleWipeNudgeOnce();
+  } catch (err) {
+    document.body.setAttribute('data-busy', '0');
+    showToast(`CAD X-Ray error: ${err && err.message ? err.message : 'Unable to read file.'}`);
+  }
+}
+
 function handleFileObject(file) {
   if (!file) return;
+  if (isCadFilename(file.name || '') || /^image\/svg\+xml$/i.test(file.type || '')) {
+    ingestCadFileObject(file);
+    return;
+  }
   const okType = /^image\/(png|jpeg|jpg|webp|bmp|gif)$/i.test(file.type) || /\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name || '');
   if (!okType) {
-    showToast('Please choose a PNG, JPG, WEBP, BMP, or GIF image.');
+    showToast('Please choose a PNG/JPG/WEBP image or .3MF/.STL/.STEP/.SVG/.DXF CAD file.');
     return;
   }
   document.body.setAttribute('data-busy', '1');
@@ -1425,6 +1719,10 @@ function selectMachine(machineId) {
   }
 
   syncMachineModeVisibility();
+  if (state.isCadMode && state.cadReport) {
+    renderCadCockpitUI();
+    return;
+  }
   scheduleSizeEvaluation();
 }
 
@@ -1493,7 +1791,38 @@ async function triggerResizedPngDownload() {
 }
 
 function triggerSummaryCardDownload() {
-  if (!state.hasImage || !state.latestAnalysis) return;
+  if (!state.hasImage) return;
+  if (state.isCadMode && state.cadReport && state.cadReport.valid) {
+    const rep = state.cadReport;
+    const mult = state.cadPreviewMultiplier || 1.0;
+    const sx = Math.max(1, (rep.spanXyzMm[0] || 50) * mult);
+    const sy = Math.max(1, (rep.spanXyzMm[1] || 50) * mult);
+    const drift = detectCadScaleDrift(rep, mult);
+    const ok = Boolean(rep.isManifoldClosed && !rep.floatingAboveBed && !drift.driftDetected);
+    const badgeTxt = ok
+      ? `${rep.format.toUpperCase()} Watertight · ${sx.toFixed(1)} × ${sy.toFixed(1)} mm`
+      : (drift.driftDetected ? drift.headline : `Check ${rep.format.toUpperCase()} Topology`);
+    const cadSwatches = (rep.hexColors || []).slice(0, 4).map((hx, idx) => ({
+      hex: hx,
+      name: `Spool ${idx + 1}`
+    }));
+    exportXRaySummaryCardPng({
+      origCanvas: els.origCanvas,
+      xrayCanvas: els.xrayCanvas,
+      xrayCompatible: true,
+      imageLabel: state.imageLabel || rep.filename,
+      machineLabel: `${rep.format.toUpperCase()} Pre-CAD X-Ray`,
+      widthMm: sx,
+      heightMm: sy,
+      safeWidthMm: sx,
+      statusBadgeText: badgeTxt,
+      statusColor: ok ? '#22C55E' : '#FACC15',
+      swatches: cadSwatches
+    });
+    showToast('📊 Saved Pre-CAD X-Ray Summary Card (.PNG)!');
+    return;
+  }
+  if (!state.latestAnalysis) return;
   const data = state.latestAnalysis;
   const xrayCompatible = Boolean(data.xrayCompatible);
   const widthMm = state.widthMm;
@@ -1973,6 +2302,17 @@ function bindEvents() {
     els.btnSaveSummaryCard.addEventListener('click', triggerSummaryCardDownload);
   }
 
+  // CAD Unit Scale Preview Multiplier Pills (1x, x25.4, x10, x1000, /25.4)
+  document.querySelectorAll('[data-cad-mult]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = parseFloat(btn.getAttribute('data-cad-mult')) || 1.0;
+      state.cadPreviewMultiplier = m;
+      if (state.isCadMode && state.cadReport) {
+        renderCadCockpitUI();
+      }
+    });
+  });
+
   // Mobile Sticky Bottom Bar Jump to Step 3
   if (els.mobileJumpStep3Btn && els.step3Card) {
     els.mobileJumpStep3Btn.addEventListener('click', () => {
@@ -1989,6 +2329,9 @@ document.addEventListener('DOMContentLoaded', () => {
     'stageTagLeft', 'stageTagRight', 'gateStageBadge',
     'viewToggleBar', 'btnViewXray', 'btnViewMockup',
     'btnResetImage', 'activeFileBadge',
+    'cadXrayCard', 'cadCardHeading', 'cadFormatPill', 'cadTopologyBanner', 'cadMetricsList',
+    'cadScaleDriftBox', 'cadDriftHeadline', 'cadDriftExplanation', 'cadMachineCompatStrip',
+    'rasterSizeCard',
     'unitMmBtn', 'unitInBtn', 'widthInput', 'heightInput', 'sizeSlider',
     'sliderTickMid', 'sliderTickBed', 'sliderTickEnd', 'giantWallPresetBtn', 'fourthZoneSeg',
     'compatibleCheckBody', 'trafficPin', 'trafficPinLabel', 'sizeVerdictText', 'btnSnapSafe',
@@ -2001,7 +2344,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'btnResetColors', 'btnShowAllColors', 'bedFitBadge',
     'card2InfoRow', 'colorBlobPillWrap',
     'wallSignCard', 'diyTilesVal', 'diyClipsVal', 'diyLedVal',
-    'step3Card', 'downloadColorChoiceRow', 'chipDlOriginal', 'chipDlCustom',
+    'step3Card', 'step3BannerTitle', 'step3HelperNote', 'downloadColorChoiceRow', 'chipDlOriginal', 'chipDlCustom',
     'primaryStudioCta', 'btnSaveCheckCard', 'btnSaveSummaryCard', 'step3SizeSpan',
     'mobileStickyBar', 'mobileStickyDot', 'mobileStickyStatus', 'mobileJumpStep3Btn', 'toast'
   ].forEach((id) => {
