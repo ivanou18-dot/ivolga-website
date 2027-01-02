@@ -12,6 +12,34 @@
     gtag('js', new Date());
     gtag('config', 'AW-18593353590', { 'linker': { 'domains': ['ivolgaco.com', 'app.ivolgaco.com'] } });
   </script>
+  <link rel="preconnect" href="https://app.ivolgaco.com" crossorigin />
+  <link rel="dns-prefetch" href="https://app.ivolgaco.com" />
+  <script>
+    (function () {
+      var warmed = false;
+      function warmStudio() {
+        if (warmed) return;
+        try {
+          if (window.sessionStorage && sessionStorage.getItem('p2p_app_warm_v1') === '1') { warmed = true; return; }
+          if (window.sessionStorage) sessionStorage.setItem('p2p_app_warm_v1', '1');
+        } catch (e) {}
+        warmed = true;
+        try { fetch('https://app.ivolgaco.com/_stcore/health', { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function () {}); } catch (e) {}
+      }
+      function bindCtaWarmup() {
+        var links = document.querySelectorAll('a[href*="app.ivolgaco.com"]');
+        for (var i = 0; i < links.length; i++) {
+          links[i].addEventListener('pointerenter', warmStudio, { once: true, passive: true });
+          links[i].addEventListener('focus', warmStudio, { once: true, passive: true });
+          links[i].addEventListener('touchstart', warmStudio, { once: true, passive: true });
+        }
+        if ('requestIdleCallback' in window) { window.requestIdleCallback(warmStudio, { timeout: 2200 }); }
+        else { setTimeout(warmStudio, 900); }
+      }
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', bindCtaWarmup, { once: true }); }
+      else { bindCtaWarmup(); }
+    })();
+  </script>
   <title>AI Workshop Troubleshooter | 3D Print, Laser &amp; CNC | Ivolga Co.</title>
   <meta name="description" content="Upload photos of failed 3D prints, laser burns, lifting vinyl cuts, clicker die tears, or CNC toolpaths. Get research-backed fixes in simple, plain English." />
   <meta name="keywords" content="3D print troubleshooter, fix under extrusion, gaps around holes 3D print, wet filament popping, LightBurn kerf scorch fix, Cricut small letters lifting, CNC V-carve troubleshooting, Ivolga Co" />
